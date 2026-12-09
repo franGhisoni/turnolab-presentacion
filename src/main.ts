@@ -1,0 +1,292 @@
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/jetbrains-mono';
+import './styles.css';
+import gsap from 'gsap';
+import { advance, HITOS, SLIDES } from './deck';
+import { applyAt, exitSlide, hide, reveal } from './kinetic';
+import { createScene } from './scene';
+import { createSync } from './sync';
+
+const params = new URLSearchParams(location.search);
+/** `?preview`: miniatura dentro del /admin. Sigue al estado pero no lo cambia. */
+const preview = params.has('preview');
+const W = 1920;
+const H = 1080;
+
+const sync = createSync();
+const scene = createScene(document.querySelector<HTMLCanvasElement>('#gl')!);
+
+/* ── El mundo: cada slide tiene su lugar. Dentro de un acto se avanza de costado;
+   al cambiar de acto, la cámara se interna en el espacio. ── */
+const ACTS = [...new Set(SLIDES.map((s) => s.act))];
+const ANCHORS: [number, number, number][] = SLIDES.map((s, i) => {
+  const a = ACTS.indexOf(s.act);
+  return [i * 22 + a * 10, Math.sin(i * 0.9) * 2.2 + a * 1.2, -a * 65];
+});
+ACTS.forEach((act, a) => {
+  const first = SLIDES.findIndex((s) => s.act === act);
+  const p = ANCHORS[first];
+  scene.addSign(act, [p[0] + 10, -7.4, p[2] - 6], { h: 13, alpha: 0.62, flat: true });
+});
+HITOS.forEach((h) => {
+  const first = SLIDES.findIndex((s) => s.hito === h);
+  if (first < 0) return;
+  const p = ANCHORS[first];
+  scene.addSign(h, [p[0] + 22, -7.42, p[2] - 26], { h: 22, alpha: 0.42, color: '#1d3bff', flat: true });
+});
+scene.scatterDust(ANCHORS);
+const fit = document.querySelector<HTMLElement>('#fit')!;
+const stage = document.querySelector<HTMLElement>('#stage')!;
+
+stage.innerHTML = `
+  <header class="chrome top">
+    <div class="brand"><i></i>TurnoLab</div>
+    <div class="act"></div>
+    <ol class="rail">${HITOS.map((h) => `<li data-h="${h}"><span>${h}</span></li>`).join('')}</ol>
+  </header>
+  <footer class="chrome bottom">
+    <div class="who">TurnoLab · Fernandez · Ferreyra · Ghisoni</div>
+    <div class="pager"><b></b><span>/ ${String(SLIDES.length).padStart(2, '0')}</span></div>
+  </footer>
+  <div class="progress"><i></i></div>`;
+/* Los slides viven en el mundo 3D: cada uno es un panel que la cámara deja atrás o encuentra al volar. */
+const holder = document.createElement('div');
+holder.id = 'world';
+document.body.insertBefore(holder, fit);
+const actEl = stage.querySelector<HTMLElement>('.act')!;
+const pagerEl = stage.querySelector<HTMLElement>('.pager b')!;
+const progressEl = stage.querySelector<HTMLElement>('.progress i')!;
+const railEls = Array.from(stage.querySelectorAll<HTMLElement>('.rail li'));
+
+let scale = 1;
+let offX = 0;
+let offY = 0;
+function resize() {
+  const w = innerWidth;
+  const h = innerHeight;
+  scale = Math.min(w / W, h / H);
+  offX = (w - W * scale) / 2;
+  offY = (h - H * scale) / 2;
+  fit.style.transform = `translate(${offX}px, ${offY}px) scale(${scale})`;
+  scene.resize(w, h);
+}
+addEventListener('resize', resize);
+resize();
+
+/** Homografía del rectángulo 1920×1080 a cuatro puntos de pantalla, como `matrix3d` de CSS. */
+function homography(q: { x: number; y: number }[]) {
+  const src = [[0, 0], [W, 0], [W, H], [0, H]];
+  const A: number[][] = [];
+  const b: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i];
+    const { x: u, y: v } = q[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  /* Gauss con pivoteo parcial: 8 incógnitas. */
+  for (let c = 0; c < 8; c++) {
+    let m = c;
+    for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+    [A[c], A[m]] = [A[m], A[c]];
+    [b[c], b[m]] = [b[m], b[c]];
+    for (let r = 0; r < 8; r++) {
+      if (r === c) continue;
+      const f = A[r][c] / A[c][c];
+      for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k];
+      b[r] -= f * b[c];
+    }
+  }
+  const h = b.map((val, i) => val / A[i][i]);
+  const [a, bb, cc, d, e, f, g, hh] = h;
+  return `matrix3d(${a},${d},0,${g},${bb},${e},0,${hh},0,0,1,0,${cc},${f},0,1)`;
+}
+type Corners = ReturnType<typeof scene.frameNow>;
+
+/* ── Tarjetas de vidrio: toda caja con fondo propio pasa a ser una losa de vidrio en el 3D. ── */
+const glassOf = new WeakMap<HTMLElement, HTMLElement[]>();
+/* Vidrio solo en las piezas protagonistas: pocas por slide. Las filas y listas quedan limpias, sin caja. */
+const CARD_SEL = '.ab article, .actors > div, .rival, .frac, .kpis > div, .rules li, .bubble, .mail, .dec, .facts > div';
+function findCards(sec: HTMLElement) {
+  const out: HTMLElement[] = [];
+  for (const el of Array.from(sec.querySelectorAll<HTMLElement>(CARD_SEL))) {
+    if (el.parentElement?.closest('.glassed') || el.offsetWidth < 120 || el.offsetHeight < 40) continue;
+    el.classList.add('glassed');
+    el.dataset.r = String(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 12);
+    out.push(el);
+  }
+  glassOf.set(sec, out);
+}
+/** Tinte del vidrio según el estado de la tarjeta (`--tint` en el CSS), con transición suave. */
+const tints = new WeakMap<HTMLElement, number[]>();
+function tintOf(el: HTMLElement) {
+  const raw = getComputedStyle(el).getPropertyValue('--tint').trim();
+  const goal = raw && raw !== 'none' ? [...raw.split(/\s+/).map((n) => Number(n) / 255), 1] : [1, 1, 1, 0];
+  const t = tints.get(el) ?? goal.slice();
+  for (let i = 0; i < 4; i++) t[i] += (goal[i] - t[i]) * 0.08;
+  if (goal[3] === 0) for (let i = 0; i < 3; i++) t[i] = t[3] > 0.02 ? t[i] : goal[i];
+  tints.set(el, t);
+  return t;
+}
+/** Rectángulo de la tarjeta en px del panel, con los desplazamientos animados y su opacidad efectiva. */
+function cardBox(el: HTMLElement, sec: HTMLElement) {
+  let x = 0, y = 0, o = 1, k = 1;
+  for (let n: HTMLElement | null = el; n && n !== sec; n = n.offsetParent as HTMLElement | null) {
+    x += n.offsetLeft;
+    y += n.offsetTop;
+  }
+  for (let n: HTMLElement | null = el; n && n !== sec.parentElement; n = n.parentElement) {
+    x += Number(gsap.getProperty(n, 'x')) || 0;
+    y += Number(gsap.getProperty(n, 'y')) || 0;
+    k *= Number(gsap.getProperty(n, 'scale')) || 1;
+    o *= Number(getComputedStyle(n).opacity);
+  }
+  /* Destello: cuando la tarjeta termina de aparecer, una franja de luz barre el vidrio una sola vez. */
+  const now = performance.now() / 1000;
+  if (o > 0.92 && !sweeps.has(el)) sweeps.set(el, now);
+  if (o < 0.05) sweeps.delete(el);
+  const t0 = sweeps.get(el);
+  const sw = t0 === undefined ? 0 : Math.min(1, (now - t0) / 1.1);
+  /* El vidrio desborda la caja (--gpad): la curva del canto queda afuera y el texto cae en la zona plana. */
+  const pad = parseFloat(getComputedStyle(el).getPropertyValue('--gpad')) || 26;
+  return { x: x - pad, y: y - pad, w: el.offsetWidth + pad * 2, h: el.offsetHeight + pad * 2, r: Number(el.dataset.r), o, k, sw, t: tintOf(el) };
+}
+const corners = new WeakMap<HTMLElement, Corners>();
+const sweeps = new WeakMap<HTMLElement, number>();
+
+let cur = -1;
+let curStep = 0;
+let pendingExit: [HTMLElement, boolean] | null = null;
+let section: HTMLElement | null = null;
+let pins: { el: HTMLElement; p: number[] }[] = [];
+
+const byStep = (root: HTMLElement, s: number) => Array.from(root.querySelectorAll<HTMLElement>(`[data-s="${s}"]`));
+
+function show(index: number, step: number, instant = false) {
+  const slide = SLIDES[index];
+  if (!slide) return;
+  step = Math.min(step, slide.steps.length);
+
+  if (index !== cur) {
+    const forward = index > cur;
+    const old = section;
+    /* El slide que se va queda clavado donde estaba la cámara. */
+    if (old) corners.set(old, scene.frameNow());
+    /* Al cambiar de acto la cámara viaja más lejos: el texto nuevo espera el vuelo. */
+    const prevAct = cur >= 0 ? SLIDES[cur].act : null;
+    /* El texto espera a que la cámara llegue: la coreografía del título pasa cuando ya estás frente al panel. */
+    let wait = !instant && old && prevAct && prevAct !== slide.act ? 1.5 : 0;
+    if (!instant && old && cur >= 0) {
+      const [a, b] = [ANCHORS[cur], ANCHORS[index]];
+      const dist = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      if (dist > 8) wait = Math.max(wait, Math.min(3.4, 2.1 + dist * 0.012) * 0.62);
+    }
+    if (old) pendingExit = [old, forward];
+    const el = document.createElement('section');
+    el.className = `slide s-${slide.id}`;
+    el.dataset.i = String(index);
+    el.innerHTML = slide.html;
+    holder.appendChild(el);
+    findCards(el);
+    section = el;
+    pins = Array.from(el.querySelectorAll<HTMLElement>('[data-pin]')).map((p) => ({ el: p, p: p.dataset.pin!.split(',').map(Number) }));
+    /* Entrando hacia atrás se llega con todo el slide ya revelado. */
+    const delay = instant || !old ? 0 : Math.max(0.5, wait);
+    for (let s = 0; s <= step; s++) {
+      const quick = instant || s < step || (s > 0 && !forward);
+      for (const piece of byStep(el, s)) {
+        if (quick) reveal(piece, true);
+        else gsap.delayedCall(delay, () => piece.isConnected && reveal(piece));
+      }
+    }
+    cur = index;
+  } else if (section) {
+    if (step > curStep) for (let s = curStep + 1; s <= step; s++) byStep(section, s).forEach((p) => reveal(p, s < step));
+    else for (let s = curStep; s > step; s--) byStep(section, s).forEach(hide);
+  }
+  curStep = step;
+  if (section) {
+    applyAt(section, step);
+    section.dataset.step = String(step);
+  }
+  scene.apply({ ...slide.scene(step), at: ANCHORS[index] }, instant);
+  if (section && !corners.has(section)) corners.set(section, scene.frameTarget());
+  if (pendingExit) {
+    const [el, fwd] = pendingExit;
+    exitSlide(el, fwd, instant, scene.flying());
+    pendingExit = null;
+  }
+
+  /* Marco: acto, hitos recorridos, paginado y avance. */
+  actEl.textContent = slide.act;
+  pagerEl.textContent = String(index + 1).padStart(2, '0');
+  const hi = slide.hito ? HITOS.indexOf(slide.hito) : slide.act === 'El pedido' ? HITOS.length : -1;
+  const lastOfHito = slide.hito && SLIDES[index + 1]?.hito !== slide.hito && step === slide.steps.length;
+  railEls.forEach((li, i) => {
+    li.classList.toggle('on', i === hi);
+    li.classList.toggle('done', i < hi || (i === hi && !!lastOfHito));
+  });
+  stage.classList.toggle('cover', index === 0);
+  const done = SLIDES.slice(0, index).reduce((a, s) => a + s.steps.length + 1, 0) + step;
+  const all = SLIDES.reduce((a, s) => a + s.steps.length + 1, 0) - 1;
+  progressEl.style.transform = `scaleX(${done / all})`;
+}
+
+/* Cada cuadro: los paneles en vuelo se proyectan con la cámara; el actual, en reposo, queda plano y nítido. */
+scene.onFrame(() => {
+  const fly = scene.flying();
+  const slabs: Parameters<typeof scene.setSlabs>[0] = [];
+  for (const el of Array.from(holder.children) as HTMLElement[]) {
+    if (el === section && !fly) {
+      el.style.transform = `translate(${offX}px, ${offY}px) scale(${scale})`;
+      el.style.visibility = '';
+      corners.set(el, scene.frameNow());
+    }
+    const frame = corners.get(el);
+    if (frame) for (const card of glassOf.get(el) ?? []) slabs.push({ frame, ...cardBox(card, el) });
+    if (el === section && !fly) continue;
+    const c = corners.get(el);
+    if (!c) continue;
+    const q = c.map((p) => scene.toScreen(p));
+    if (q.some((s) => s.behind)) { el.style.visibility = 'hidden'; continue; }
+    el.style.visibility = '';
+    el.style.transform = homography(q);
+  }
+  scene.setSlabs(slabs);
+  /* Rótulos enganchados al 3D: durante el vuelo se miden desde donde va a quedar la cámara. */
+  for (const { el, p } of pins) {
+    const s = fly ? scene.projectRest(p[0], p[1], p[2]) : scene.project(p[0], p[1], p[2]);
+    el.style.translate = `${((s.x - offX) / scale).toFixed(1)}px ${((s.y - offY) / scale).toFixed(1)}px`;
+    el.style.visibility = s.behind ? 'hidden' : '';
+  }
+});
+
+sync.on((s) => show(s.slide, s.step));
+{
+  const s = sync.get();
+  show(s.slide, s.step, true);
+}
+
+if (import.meta.env.DEV) (window as unknown as { tl: typeof sync }).tl = sync;
+if (preview) document.documentElement.classList.add('preview');
+else {
+  const go = (dir: 1 | -1) => {
+    const patch = advance(sync.get(), dir);
+    if (Object.keys(patch).length) sync.set(patch);
+  };
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); }
+    else if (e.key === 'Home') sync.set({ slide: 0, step: 0 });
+    else if (e.key === 'End') sync.set({ slide: SLIDES.length - 1, step: 0 });
+    else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  addEventListener('click', (e) => go(e.clientX < innerWidth * 0.2 ? -1 : 1));
+  let idle = 0;
+  addEventListener('mousemove', () => {
+    document.documentElement.classList.remove('idle');
+    clearTimeout(idle);
+    idle = window.setTimeout(() => document.documentElement.classList.add('idle'), 2500);
+  });
+}
