@@ -188,16 +188,25 @@ export const part3: Slide[] = [
     html: `
       ${kick('H11', 'Si vale lo que cuesta')}
       ${title('¿Le gana a una regla<br>que cuesta cero?')}
-      <svg class="chart" viewBox="0 0 800 400" data-s="0">
-        <line class="axis" x1="${px(0)}" y1="${py(0)}" x2="${px(1)}" y2="${py(0)}" /><line class="axis" x1="${px(0)}" y1="${py(0)}" x2="${px(0)}" y2="${py(520)}" />
-        ${[0, 100, 300, 500].map((m) => `<text x="${px(0) - 14}" y="${py(m) + 7}" text-anchor="end">${m}</text>`).join('')}
+      <svg class="chart" viewBox="0 0 820 410" data-s="0">
+        ${[100, 300, 500].map((m) => `<line class="gridline" x1="${px(0)}" y1="${py(m)}" x2="${px(1)}" y2="${py(m)}" />`).join('')}
+        <line class="axis" x1="${px(0)}" y1="${py(0)}" x2="${px(1)}" y2="${py(0)}" /><line class="axis" x1="${px(0)}" y1="${py(0)}" x2="${px(0)}" y2="${py(525)}" />
+        ${[0, 100, 300, 500].map((m) => `<text x="${px(0) - 16}" y="${py(m) + 7}" text-anchor="end">${m}</text>`).join('')}
         ${[0, 0.5, 0.75, 1].map((p) => `<text x="${px(p)}" y="${py(0) + 34}" text-anchor="middle">${String(p).replace('.', ',')}</text>`).join('')}
-        <text class="cap" x="${px(1)}" y="${py(0) + 66}" text-anchor="end">proporción de borradores correctos</text>
+        <text class="cap" x="${px(1)}" y="${py(0) + 68}" text-anchor="end">proporción de borradores correctos (p)</text>
         <path class="line" data-s="0" data-a="draw" d="M${px(0)} ${py(500)} L${px(1)} ${py(100)}" />
-        <text class="eq" x="${px(0.34)}" y="${py(455)}">500 − 400 p</text>
-        <g><circle cx="${px(0)}" cy="${py(500)}" r="11" /><text class="lbl" x="${px(0) + 20}" y="${py(500) - 14}">hoy: 500 min por mes</text></g>
-        <g data-s="1"><circle class="c-rule" cx="${px(0.5)}" cy="${py(300)}" r="11" /><text class="lbl" x="${px(0.5) + 20}" y="${py(300) - 12}">plantilla y regla: 300</text></g>
-        <g data-s="1"><circle class="c-llm" cx="${px(0.75)}" cy="${py(210)}" r="11" /><text class="lbl" x="${px(0.75) + 20}" y="${py(210) + 2}">modelo: 210</text></g>
+        <text class="eq" x="${px(0.46)}" y="${py(445)}">min/mes = 500 − 400 p</text>
+        <g><circle cx="${px(0)}" cy="${py(500)}" r="10" /><text class="lbl" x="${px(0) + 18}" y="${py(500) - 14}">hoy: 500 min/mes</text></g>
+        <g data-s="1">
+          <line class="guide" x1="${px(0.5)}" y1="${py(300)}" x2="${px(0.5)}" y2="${py(0)}" />
+          <circle class="c-rule" cx="${px(0.5)}" cy="${py(300)}" r="11" />
+          <text class="lbl" x="${px(0.5) + 18}" y="${py(300) - 12}">plantilla y regla: 300</text>
+        </g>
+        <g data-s="1">
+          <line class="guide" x1="${px(0.75)}" y1="${py(210)}" x2="${px(0.75)}" y2="${py(0)}" />
+          <circle class="c-llm" cx="${px(0.75)}" cy="${py(210)}" r="11" />
+          <text class="lbl" x="${px(0.75) + 18}" y="${py(210) + 4}">modelo (p=0,75): 210</text>
+        </g>
       </svg>
       <div class="side-notes">
         <p class="note" data-s="1"><b>Diferencia: unos 100 min por mes. Poca.</b><br>Y la plantilla también sirve con una planilla mejorada.</p>
@@ -273,10 +282,10 @@ export const part3: Slide[] = [
         const p = orbitPos(j);
         return `<div class="pinlabel orbit" data-s="0" data-at="3:gone" ${pin([p[0], p[1] - 0.55, p[2]])}><b>D-0${String(j + 1).padStart(2, '0')}</b>${d}</div>`;
       }).join('')}`,
-    /* El cierre repite la portada, ahora en verde: el turno quedó resuelto. */
+    /* El cierre repite la portada, ahora en verde esmeralda: el turno quedó resuelto. */
     scene: (k) =>
       k >= 3
-        ? { f: 'haze', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], glass: { beams: 1, c: [0.11, 0.23, 1.0], orb: { p: [6.2, 0.4, 0], s: 2.3 } } }
+        ? { f: 'haze', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], glass: { beams: 0.72, c: [0.04, 0.48, 0.24], orb: { p: [6.4, 0.4, 0], s: 2.25 } } }
         : { f: 'orbit', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], cr: { p: [5.2, 0, 0], s: 1.35, c: 'green' } },
   },
 ];

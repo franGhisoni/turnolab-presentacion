@@ -50,19 +50,30 @@ function splitChars(el: HTMLElement) {
 }
 
 const GLYPHS = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+const textTweens = new WeakMap<HTMLElement, gsap.core.Tween>();
+const killText = (el: HTMLElement) => {
+  textTweens.get(el)?.kill();
+  textTweens.delete(el);
+};
 /** Texto que se decodifica de izquierda a derecha, como un código que se asigna. */
-export function scramble(el: HTMLElement, duration = 0.7) {
+export function scramble(el: HTMLElement, duration = 0.6) {
   const full = (el.dataset.full ??= el.textContent ?? '');
+  killText(el);
   const o = { p: 0 };
-  gsap.killTweensOf(o);
-  gsap.to(o, {
-    p: 1, duration, ease: 'power2.out',
-    onUpdate: () => {
-      const n = Math.floor(o.p * full.length);
-      el.textContent = full.slice(0, n) + Array.from(full.slice(n), (ch) => (/[\s\-·.]/.test(ch) ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
-    },
-    onComplete: () => (el.textContent = full),
-  });
+  textTweens.set(
+    el,
+    gsap.to(o, {
+      p: 1, duration, ease: 'power2.out',
+      onUpdate: () => {
+        const n = Math.floor(o.p * full.length);
+        el.textContent = full.slice(0, n) + Array.from(full.slice(n), (ch) => (/[\s\-·.]/.test(ch) ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+      },
+      onComplete: () => {
+        el.textContent = full;
+        textTweens.delete(el);
+      },
+    }),
+  );
 }
 
 /* ═══════════ Títulos: seis coreografías, cada título recibe la suya ═══════════ */
@@ -100,29 +111,29 @@ function titleIn(el: HTMLElement, instant: boolean) {
 
   switch (fx) {
     case 'depth': {
-      /* Las letras llegan desde el fondo del espacio, desordenadas, y se acomodan en su lugar. */
+      /* Convergencia espacial controlada: llegan desde atrás en perspectiva y hacen foco nítido. */
       el.classList.add('k-open');
       gsap.set(el.querySelectorAll('.wi'), { perspective: 900 });
       gsap.fromTo(chars,
-        { z: () => rnd(-2600, -900), x: () => rnd(-700, 700), y: () => rnd(-420, 420), rotateY: () => rnd(-160, 160), rotateX: () => rnd(-90, 90), opacity: 0, filter: 'blur(14px)' },
-        { ...done, duration: 1.5, ease: 'expo.out', stagger: { each: each * 0.9, from: 'random' }, onComplete: () => el.classList.remove('k-open') });
-      land = 1.3;
+        { z: () => rnd(-640, -220), x: () => rnd(-120, 120), y: () => rnd(-70, 70), rotateY: () => rnd(-42, 42), rotateX: () => rnd(-24, 24), opacity: 0, filter: 'blur(6px)' },
+        { ...done, duration: 1.05, ease: 'expo.out', stagger: { each: each * 0.75, from: 'random' }, onComplete: () => el.classList.remove('k-open') });
+      land = 0.95;
       break;
     }
     case 'stretch': {
-      /* Ancho variable: entran comprimidas y altísimas, se estiran de más y vuelven, como un resorte. */
+      /* Tipografía variable editorial: entra condensada y se expande con precisión suiza. */
       gsap.fromTo(chars,
-        { fontVariationSettings: vf(62, 900), scaleY: 2.6, yPercent: 60, opacity: 0, transformOrigin: '50% 100%' },
+        { fontVariationSettings: vf(64, 900), scaleY: 1.32, yPercent: 45, opacity: 0, transformOrigin: '50% 100%' },
         { keyframes: [
-          { fontVariationSettings: vf(125, 300), scaleY: 0.7, yPercent: 0, opacity: 1, duration: 0.45, ease: 'power3.out' },
-          { fontVariationSettings: vf(S, W), scaleY: 1, duration: 0.9, ease: 'elastic.out(1.1, 0.42)' },
-        ], stagger: { each, from: 'start' }, onComplete: () => gsap.set(chars, { clearProps: 'fontVariationSettings' }) });
-      land = 1.25;
+          { fontVariationSettings: vf(Math.min(110, S + 18), Math.max(400, W - 260)), scaleY: 0.96, yPercent: 0, opacity: 1, duration: 0.42, ease: 'power3.out' },
+          { fontVariationSettings: vf(S, W), scaleY: 1, duration: 0.55, ease: 'expo.out' },
+        ], stagger: { each: each * 0.85, from: 'start' }, onComplete: () => gsap.set(chars, { clearProps: 'fontVariationSettings' }) });
+      land = 0.95;
       break;
     }
     case 'slice': {
-      /* El título se corta en franjas que llegan desde lados opuestos y encastran. */
-      const N = 5;
+      /* El título se corta en franjas limpias que encastran desde lados opuestos. */
+      const N = 4;
       const html = el.innerHTML;
       gsap.set(chars, done);
       el.style.position = 'relative';
@@ -146,60 +157,48 @@ function titleIn(el: HTMLElement, instant: boolean) {
       const tl = gsap.timeline({ onComplete: () => { layers.forEach((l) => l.remove()); gsap.set(el.children, { visibility: 'visible' }); } });
       layers.forEach((l, i) => {
         const dir = i % 2 ? 1 : -1;
-        tl.fromTo(l, { x: dir * rnd(500, 1100), skewX: dir * -25, opacity: 0 }, { x: 0, skewX: 0, opacity: 1, duration: 0.95, ease: 'expo.out' }, i * 0.06);
+        tl.fromTo(l, { x: dir * rnd(260, 520), skewX: dir * -10, opacity: 0 }, { x: 0, skewX: 0, opacity: 1, duration: 0.8, ease: 'expo.out' }, i * 0.055);
       });
-      tl.fromTo(layers, { color: 'var(--accent)' }, { color: '', duration: 0.6, ease: 'power2.out' }, 0.2);
-      land = 1.15;
+      tl.fromTo(layers, { color: 'var(--accent)' }, { color: '', duration: 0.5, ease: 'power2.out' }, 0.16);
+      land = 0.9;
       break;
     }
     case 'decode': {
-      /* Cada letra pasa por glifos al azar hasta dar con la suya, mientras cae a su lugar y engorda. */
+      /* Cada letra se decodifica rápido al aterrizar en su línea. */
       chars.forEach((c, i) => {
         const real = (c.dataset.ch ??= c.textContent ?? '');
         const o = { p: 0 };
-        const d = i * each * 1.4;
-        gsap.fromTo(c, { y: -40, opacity: 0, fontVariationSettings: vf(S, 150) }, { y: 0, opacity: 1, fontVariationSettings: vf(S, W), duration: 0.9, ease: 'power3.out', delay: d, onComplete: () => gsap.set(c, { clearProps: 'fontVariationSettings' }) });
-        gsap.to(o, { p: 1, duration: 0.55, delay: d, ease: 'none', onUpdate: () => (c.textContent = o.p < 1 ? GLYPHS[(Math.random() * GLYPHS.length) | 0] : real), onComplete: () => (c.textContent = real) });
+        const d = i * each * 1.1;
+        gsap.fromTo(c, { y: -24, opacity: 0, fontVariationSettings: vf(S, 300) }, { y: 0, opacity: 1, fontVariationSettings: vf(S, W), duration: 0.65, ease: 'power3.out', delay: d, onComplete: () => gsap.set(c, { clearProps: 'fontVariationSettings' }) });
+        killText(c);
+        textTweens.set(c, gsap.to(o, { p: 1, duration: 0.38, delay: d, ease: 'none', onUpdate: () => (c.textContent = o.p < 1 ? GLYPHS[(Math.random() * GLYPHS.length) | 0] : real), onComplete: () => { c.textContent = real; textTweens.delete(c); } }));
       });
-      land = n * each * 1.4 + 0.6;
+      land = n * each * 1.1 + 0.45;
       break;
     }
     case 'drop': {
-      /* Física: caen desde arriba, pican, se aplastan al tocar la línea y se enderezan. */
-      chars.forEach((c, i) => {
-        const d = i * each + rnd(0, 0.12);
-        const r = rnd(-28, 28);
-        gsap.timeline({ delay: d })
-          .fromTo(c, { y: rnd(-900, -500), rotate: r, opacity: 1, scaleX: 0.85, scaleY: 1.2, transformOrigin: '50% 100%' }, { y: 0, rotate: r * 0.2, duration: 0.55, ease: 'power2.in' })
-          .to(c, { scaleX: 1.35, scaleY: 0.62, duration: 0.07, ease: 'power1.out' })
-          .to(c, { y: -38 - Math.abs(r), scaleX: 0.92, scaleY: 1.12, rotate: -r * 0.15, duration: 0.2, ease: 'power2.out' })
-          .to(c, { y: 0, rotate: 0, scaleX: 1, scaleY: 1, duration: 0.42, ease: 'bounce.out' });
-      });
-      land = n * each + 1.25;
+      /* Caída arquitectónica con peso y asentamiento seco, sin rebote elástico caricaturesco. */
+      gsap.fromTo(chars,
+        { y: -110, rotate: () => rnd(-6, 6), opacity: 0, transformOrigin: '50% 100%' },
+        { y: 0, rotate: 0, opacity: 1, duration: 0.72, ease: 'expo.out', stagger: { each: each * 0.9, from: 'start' } });
+      land = n * each * 0.9 + 0.7;
       break;
     }
     default: {
-      /* Volteo desde la máscara con barrido de peso. */
-      gsap.fromTo(chars, { yPercent: 120, rotateX: -95, opacity: 0, fontVariationSettings: vf(S, 200) },
-        { yPercent: 0, rotateX: 0, opacity: 1, fontVariationSettings: vf(S, W), duration: 1.1, ease: 'expo.out', stagger: each, transformOrigin: '50% 100%', onComplete: () => gsap.set(chars, { clearProps: 'fontVariationSettings' }) });
+      /* Volteo limpio desde la máscara con barrido de peso. */
+      gsap.fromTo(chars, { yPercent: 112, rotateX: -72, opacity: 0, fontVariationSettings: vf(S, 260) },
+        { yPercent: 0, rotateX: 0, opacity: 1, fontVariationSettings: vf(S, W), duration: 0.9, ease: 'expo.out', stagger: each * 0.85, transformOrigin: '50% 100%', onComplete: () => gsap.set(chars, { clearProps: 'fontVariationSettings' }) });
     }
   }
   heroWord(el, land);
-  /* Capa ambiente: cada tanto una onda de peso y ancho recorre el título, como si respirara. */
-  if (fx !== 'slice') {
-    gsap.timeline({ delay: land + 1.6, repeat: -1, repeatDelay: 4.5 })
-      .fromTo(chars, { fontVariationSettings: vf(S, W), y: 0 }, { fontVariationSettings: vf(Math.min(125, S + 18), Math.min(900, W + 150)), y: -6, immediateRender: false, duration: 0.32, ease: 'sine.inOut', stagger: { each: 0.035, yoyo: true, repeat: 1 } })
-      .set(chars, { clearProps: 'fontVariationSettings' });
-  }
 }
 
-/** La palabra destacada (`em`) llega última y de golpe: escala, desenfoque y un temblor en la línea. */
+/** La palabra destacada (`em`) entra con énfasis medido y preciso. */
 function heroWord(el: HTMLElement, at: number) {
   const hero = Array.from(el.querySelectorAll<HTMLElement>(':scope > em .c, :scope > .w em .c, em .c'));
   if (!hero.length || el.dataset.fx === 'slice') return;
-  gsap.fromTo(hero, { scale: 2.8, opacity: 0, filter: 'blur(10px)', y: -30 },
-    { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.5, ease: 'expo.in', stagger: 0.03, delay: at * 0.55, overwrite: 'auto' });
-  gsap.fromTo(el, { x: 0 }, { keyframes: [{ x: -9, duration: 0.05 }, { x: 7, duration: 0.05 }, { x: -4, duration: 0.05 }, { x: 0, duration: 0.08 }], delay: at * 0.55 + 0.5 + hero.length * 0.03 });
+  gsap.fromTo(hero, { scale: 1.45, opacity: 0, filter: 'blur(5px)', y: -12 },
+    { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.48, ease: 'expo.out', stagger: 0.025, delay: at * 0.5, overwrite: 'auto' });
 }
 
 /* ═══════════ Tarjetas de vidrio: la losa sube, se asienta con peso y después llega su contenido ═══════════ */
@@ -254,18 +253,21 @@ export function reveal(el: HTMLElement, instant = false) {
       const o = { v: 0 };
       const put = () => (el.textContent = `${el.dataset.pre || ''}${f.format(o.v)}${el.dataset.suf || ''}`);
       gsap.set(el, { opacity: 1 });
-      gsap.killTweensOf(o);
+      killText(el);
       if (instant) { o.v = to; put(); break; }
-      gsap.to(o, { v: to, duration: 1.3, ease: 'power3.out', onUpdate: put, onComplete: put });
-      gsap.fromTo(el, { scale: 0.9 }, { scale: 1, duration: 1.4, ease: 'elastic.out(1, 0.5)', delay: 0.9 });
+      textTweens.set(el, gsap.to(o, { v: to, duration: 1.15, ease: 'power3.out', onUpdate: put, onComplete: () => { put(); textTweens.delete(el); } }));
+      gsap.fromTo(el, { scale: 0.94 }, { scale: 1, duration: 0.7, ease: 'expo.out', delay: 0.2 });
       break;
     }
     case 'type': {
       const full = (el.dataset.full ??= el.textContent ?? '');
       const o = { n: 0 };
       gsap.set(el, { opacity: 1 });
+      killText(el);
       el.textContent = instant ? full : '';
-      if (!instant) gsap.to(o, { n: full.length, duration: Math.min(1.6, full.length * 0.028), ease: 'none', onUpdate: () => (el.textContent = full.slice(0, Math.round(o.n))) });
+      if (!instant) {
+        textTweens.set(el, gsap.to(o, { n: full.length, duration: Math.min(1.4, full.length * 0.025), ease: 'none', onUpdate: () => (el.textContent = full.slice(0, Math.round(o.n))), onComplete: () => textTweens.delete(el) }));
+      }
       break;
     }
     case 'draw': {
@@ -316,15 +318,17 @@ export function reveal(el: HTMLElement, instant = false) {
 }
 
 /**
- * Foco en la decisión: lo que queda debajo del panel de vidrio retrocede (se apaga y sube un poco),
- * así el vidrio refracta el fondo y no un texto encimado. Al volver un paso, todo regresa.
+ * Foco en la decisión: lo que queda debajo (o demasiado cerca del canto superior del vidrio)
+ * se retira limpiamente (opacidad 0) para que D-00X no pise ni deje fantasmas detrás del cristal.
  */
 const behind = new WeakMap<HTMLElement, HTMLElement[]>();
 function focusDec(dec: HTMLElement, on: boolean, instant = false) {
   const sec = dec.closest<HTMLElement>('.slide');
   if (!sec) return;
   if (on) {
-    const top = dec.offsetTop - 24;
+    /* Incluye el desborde del vidrio (--gpad: 22px) + aire visual de 32px. */
+    const gpad = parseFloat(getComputedStyle(dec).getPropertyValue('--gpad')) || 22;
+    const top = dec.offsetTop - gpad - 32;
     const list = (Array.from(sec.querySelectorAll<HTMLElement>('[data-s], .pinlabel')) as HTMLElement[]).filter((e) => {
       if (e === dec || dec.contains(e) || e.contains(dec) || e.closest('.title, .kicker')) return false;
       /* Un SVG no tiene offsetTop: se mide por la caja HTML que lo contiene. */
@@ -335,16 +339,18 @@ function focusDec(dec: HTMLElement, on: boolean, instant = false) {
       return y + h.offsetHeight > top;
     });
     behind.set(dec, list);
-    gsap.to(list, { opacity: 0.06, y: -16, duration: instant ? 0 : 0.6, ease: 'power2.inOut', overwrite: 'auto' });
+    gsap.to(list, { opacity: 0, y: -14, duration: instant ? 0 : 0.45, ease: 'power2.inOut', overwrite: 'auto' });
   } else {
     const list = behind.get(dec) ?? [];
-    gsap.to(list, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
+    gsap.to(list, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
     behind.delete(dec);
   }
 }
 
 export function hide(el: HTMLElement) {
   if (el.classList.contains('dec')) focusDec(el, false);
+  killText(el);
+  el.querySelectorAll<HTMLElement>('[data-a="count"], .c, .chip, code, b').forEach(killText);
   gsap.killTweensOf(el);
   gsap.to(el, { opacity: 0, y: 14, duration: 0.25, overwrite: true });
 }
@@ -392,58 +398,37 @@ function exitChars(chars: HTMLElement[], fx: (typeof EXIT_FX)[number]) {
   const n = chars.length;
   switch (fx) {
     case 'burst': {
-      /* Estallan hacia la cámara: cada letra se aleja del centro del título, crece y se desenfoca. */
+      /* Expansión medida hacia adelante con desenfoque limpio. */
       const rs = chars.map((c) => c.getBoundingClientRect());
       const cx = rs.reduce((a, r) => a + r.left + r.width / 2, 0) / n;
       const cy = rs.reduce((a, r) => a + r.top + r.height / 2, 0) / n;
       chars.forEach((c, i) => {
         const dx = rs[i].left + rs[i].width / 2 - cx, dy = rs[i].top + rs[i].height / 2 - cy;
-        gsap.to(c, { x: dx * rnd(1.2, 2.4), y: dy * rnd(2, 4) + rnd(-60, 60), scale: rnd(2.5, 5), rotate: rnd(-40, 40), opacity: 0, filter: 'blur(12px)', duration: 0.7, ease: 'power3.in', delay: rnd(0, 0.12) });
+        gsap.to(c, { x: dx * rnd(0.45, 0.9), y: dy * rnd(0.8, 1.5) + rnd(-20, 20), scale: rnd(1.35, 1.85), rotate: rnd(-12, 12), opacity: 0, filter: 'blur(6px)', duration: 0.55, ease: 'power3.in', delay: rnd(0, 0.08) });
       });
       break;
     }
     case 'wind':
-      /* Un golpe de viento: se desprenden desde la última letra y salen volando de costado. */
-      gsap.to(chars, { x: () => rnd(-1400, -700), y: () => rnd(-160, 60), rotate: () => rnd(-120, 40), opacity: 0, duration: 0.75, ease: 'power2.in', stagger: { each: Math.min(0.018, 0.35 / n), from: 'end' } });
+      /* Barrido lateral limpio desde la última letra. */
+      gsap.to(chars, { x: () => rnd(-520, -260), y: () => rnd(-40, 20), rotate: () => rnd(-22, 8), opacity: 0, duration: 0.58, ease: 'power2.in', stagger: { each: Math.min(0.014, 0.28 / n), from: 'end' } });
       break;
     case 'squash':
-      /* Se comprimen hacia el centro con el eje de ancho y quedan en una raya que se apaga. */
-      gsap.to(chars, { fontVariationSettings: '"wdth" 62, "wght" 900', scaleY: 0.04, opacity: 0, duration: 0.55, ease: 'power4.in', stagger: { each: Math.min(0.015, 0.3 / n), from: 'center' }, transformOrigin: '50% 60%' });
+      /* Se comprimen hacia el centro con el eje de ancho y se apagan. */
+      gsap.to(chars, { fontVariationSettings: '"wdth" 62, "wght" 900', scaleY: 0.06, opacity: 0, duration: 0.45, ease: 'power4.in', stagger: { each: Math.min(0.014, 0.25 / n), from: 'center' }, transformOrigin: '50% 60%' });
       break;
     case 'scramble':
-      /* Se desarman en glifos al azar y se apagan en desorden. */
+      /* Se desarman en glifos y se apagan en orden. */
       chars.forEach((c) => {
-        const d = rnd(0, 0.35);
-        gsap.to({}, { duration: 0.4, delay: d, onUpdate: () => (c.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0]) });
-        gsap.to(c, { opacity: 0, y: -14, duration: 0.25, delay: d + 0.3, ease: 'power2.in' });
+        const d = rnd(0, 0.22);
+        killText(c);
+        textTweens.set(c, gsap.to({}, { duration: 0.3, delay: d, onUpdate: () => (c.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0]) }));
+        gsap.to(c, { opacity: 0, y: -12, duration: 0.24, delay: d + 0.22, ease: 'power2.in' });
       });
       break;
     default:
       /* Volteo inverso: se acuestan hacia atrás dentro de la máscara. */
-      gsap.to(chars, { yPercent: -110, rotateX: 95, opacity: 0, duration: 0.5, ease: 'power3.in', stagger: Math.min(0.02, 0.4 / n), transformOrigin: '50% 0%' });
+      gsap.to(chars, { yPercent: -110, rotateX: 80, opacity: 0, duration: 0.45, ease: 'power3.in', stagger: Math.min(0.018, 0.32 / n), transformOrigin: '50% 0%' });
   }
-}
-
-/** Cortina entre actos: un paño de color barre la pantalla con el nombre del acto. */
-export function curtain(stage: HTMLElement, label: string, index: string) {
-  if (RM) return 0;
-  const box = document.createElement('div');
-  box.className = 'curtain';
-  box.innerHTML = `<i></i><div class="curtain-in"><small>${index}</small><b>${label}</b></div>`;
-  stage.appendChild(box);
-  const panel = box.querySelector('i')!;
-  const b = box.querySelector<HTMLElement>('b')!;
-  splitChars(b);
-  const chars = b.querySelectorAll('.c');
-  const tl = gsap.timeline({ onComplete: () => box.remove() });
-  tl.fromTo(panel, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.6, ease: 'expo.inOut' })
-    .fromTo(chars, { yPercent: 115, fontWeight: 200 }, { yPercent: 0, fontWeight: 800, duration: 0.7, ease: 'expo.out', stagger: 0.03 }, 0.38)
-    .fromTo(box.querySelector('small'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 0.45)
-    .to(chars, { yPercent: -115, duration: 0.45, ease: 'power3.in', stagger: 0.02 }, 1.35)
-    .to(box.querySelector('small'), { opacity: 0, duration: 0.3 }, 1.35)
-    .set(panel, { transformOrigin: '100% 50%' }, 1.6)
-    .to(panel, { scaleX: 0, duration: 0.6, ease: 'expo.inOut' }, 1.6);
-  return 1.75;
 }
 
 /** `data-at="2:hot 3-4:dim"`: clases que dependen del paso actual. */

@@ -10,6 +10,12 @@ export interface State {
   started: number | null;
   /** Milisegundos acumulados mientras está en pausa. */
   paused: number;
+  /** Pantalla en pausa limpia (tecla B) para preguntas del jurado. */
+  blackout: boolean;
+  /** Modo proyector de alto contraste (tecla P). */
+  projector: boolean;
+  /** Época de sesión: sube en cada reinicio para que celulares viejos no ignoren el reset. */
+  epoch: number;
   rev: number;
 }
 
@@ -17,16 +23,37 @@ type Listener = (s: State, remote: boolean) => void;
 const KEY = 'turnolab-state';
 const FRESH_MS = 6 * 60 * 60 * 1000;
 
+const DEFAULT_STATE = (): State => ({
+  slide: 0,
+  step: 0,
+  started: null,
+  paused: 0,
+  blackout: false,
+  projector: false,
+  epoch: 1,
+  rev: 0,
+});
+
+function isNewer(incoming: State, current: State) {
+  const ie = incoming.epoch ?? 1;
+  const ce = current.epoch ?? 1;
+  if (ie !== ce) return ie > ce;
+  return incoming.rev > current.rev;
+}
+
 export function createSync() {
   /* `?solo`: pantalla aislada, sin sincronizar ni guardar (para ensayar o capturar sin mover la presentación real). */
   const solo = new URLSearchParams(location.search).has('solo');
-  let state: State = { slide: 0, step: 0, started: null, paused: 0, rev: 0 };
+  let state: State = DEFAULT_STATE();
   if (!solo) try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved && Date.now() - saved.at < FRESH_MS) state = saved.state;
+    if (saved && Date.now() - saved.at < FRESH_MS && saved.state) {
+      state = { ...DEFAULT_STATE(), ...saved.state };
+    }
   } catch {
     /* sin estado guardado */
   }
+  if (new URLSearchParams(location.search).has('proyector')) state.projector = true;
 
   const listeners = new Set<Listener>();
   const bc = !solo && 'BroadcastChannel' in window ? new BroadcastChannel('turnolab') : null;
@@ -45,8 +72,10 @@ export function createSync() {
     try {
       const m = JSON.parse(String(raw));
       if (m.t === 'hello' && state.rev > 0) return send();
-      if (m.t !== 'state' || !m.s || m.s.rev <= state.rev) return;
-      state = m.s;
+      if (m.t !== 'state' || !m.s) return;
+      const next: State = { ...DEFAULT_STATE(), ...m.s };
+      if (!isNewer(next, state)) return;
+      state = next;
       save();
       emit(true);
     } catch {
@@ -83,6 +112,17 @@ export function createSync() {
     get: () => state,
     set(patch: Partial<State>) {
       state = { ...state, ...patch, rev: state.rev + 1 };
+      save();
+      send();
+      emit(false);
+    },
+    reset() {
+      state = {
+        ...DEFAULT_STATE(),
+        projector: state.projector,
+        epoch: Math.max(Date.now(), (state.epoch ?? 1) + 1),
+        rev: 1,
+      };
       save();
       send();
       emit(false);

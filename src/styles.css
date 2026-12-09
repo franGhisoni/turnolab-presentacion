@@ -16,7 +16,21 @@
   --display: 'Archivo Variable', 'Arial Narrow', sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
 }
+/* Modo proyector de alto contraste (tecla P): refuerza tintas y líneas en aulas muy iluminadas. */
+html.projector {
+  --bg: #f3f3ef;
+  --ink: #050608;
+  --ink2: #15171c;
+  --mute: #272b33;
+  --line: rgba(5, 6, 8, 0.38);
+  --accent: #102be6;
+}
+html.projector #world::before {
+  background: linear-gradient(90deg, rgba(243, 243, 239, 0.9) 0%, rgba(243, 243, 239, 0.56) 44%, transparent 68%),
+    linear-gradient(180deg, rgba(243, 243, 239, 0.65), transparent 16%, transparent 84%, rgba(243, 243, 239, 0.72));
+}
 * { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
 body { font-family: var(--display); font-stretch: 100%; -webkit-font-smoothing: antialiased; }
 html.idle body { cursor: none; }
@@ -42,10 +56,11 @@ s { text-decoration-color: var(--red); text-decoration-thickness: 3px; color: va
 .brand { display: flex; align-items: center; gap: 12px; font: 700 25px/1 var(--display); font-stretch: 88%; letter-spacing: 0; color: var(--ink); }
 .brand i { width: 12px; height: 12px; background: var(--accent); transform: rotate(45deg); }
 .act { text-transform: uppercase; letter-spacing: 0.16em; font-size: 18px; padding-left: 28px; border-left: 1px solid var(--line); }
-.rail { margin-left: auto; display: flex; gap: 6px; list-style: none; padding: 0; }
-.rail li { width: 56px; padding-top: 12px; border-top: 3px solid rgba(17, 18, 21, 0.22); font-size: 18px; color: rgba(17, 18, 21, 0.72); transition: 0.5s; }
+.rail { margin-left: auto; display: flex; gap: 6px; list-style: none; padding: 0; max-width: 960px; }
+.rail li { min-width: 44px; flex: 1 1 54px; max-width: 58px; padding-top: 12px; border-top: 3px solid rgba(17, 18, 21, 0.22); font-size: 17px; color: rgba(17, 18, 21, 0.72); transition: 0.35s; cursor: pointer; pointer-events: auto; }
+.rail li:hover { border-color: var(--accent); color: var(--accent); }
 .rail li.done { border-color: var(--accent); color: var(--mute); }
-.rail li.on { border-color: var(--ink); color: var(--ink); }
+.rail li.on { border-color: var(--ink); color: var(--ink); font-weight: 700; }
 .pager b { color: var(--ink); font-weight: 600; margin-right: 8px; }
 .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(17, 18, 21, 0.10); }
 .progress i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -67,12 +82,33 @@ s { text-decoration-color: var(--red); text-decoration-thickness: 3px; color: va
 .k-slice { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
 .leaving { z-index: 6; }
 
-/* ── Cortina entre actos ── */
-.curtain { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
-.curtain > i { position: absolute; inset: 0; background: var(--accent); }
-.curtain-in { position: absolute; left: 110px; bottom: 150px; color: var(--paper); }
-.curtain small { display: block; font: 600 26px/1 var(--mono); letter-spacing: 0.1em; margin-bottom: 26px; }
-.curtain b { display: block; font: 800 210px/0.92 var(--display); font-stretch: 78%; letter-spacing: -0.035em; }
+/* ── Pausa limpia (tecla B), Mapa (tecla G) y aviso de modo proyector ── */
+.blackout { position: absolute; inset: 0; z-index: 30; background: #111215; color: #f7f7f4; display: grid; place-items: center; cursor: pointer; }
+.blackout-in { text-align: center; display: grid; gap: 22px; justify-items: center; }
+.blackout-in .brand { color: #f7f7f4; font-size: 42px; gap: 16px; }
+.blackout-in .brand i { width: 18px; height: 18px; }
+.blackout-in p { font: 500 32px/1.2 var(--display); color: rgba(247, 247, 244, 0.8); }
+.blackout-in small { font: 500 20px/1 var(--mono); color: rgba(247, 247, 244, 0.48); letter-spacing: 0.06em; }
+.blackout-in b { color: #f7f7f4; }
+
+.overview { position: absolute; inset: 0; z-index: 25; background: rgba(233, 233, 229, 0.96); backdrop-filter: blur(18px); padding: 62px 92px; display: flex; flex-direction: column; gap: 28px; }
+.overview header { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1.5px solid var(--line); padding-bottom: 20px; }
+.overview header .brand span { font: 500 20px/1 var(--mono); color: var(--mute); margin-left: 16px; }
+.overview header small { font: 500 20px/1 var(--mono); color: var(--mute); }
+.overview header b { color: var(--ink); }
+.ov-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; overflow: auto; }
+.ov-card { text-align: left; padding: 18px 20px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--paper); cursor: pointer; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.2s, transform 0.2s; font: inherit; color: var(--ink); }
+.ov-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.ov-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.ov-top { display: flex; align-items: center; gap: 10px; font: 600 17px/1 var(--mono); color: var(--mute); }
+.ov-top i { font-style: normal; color: var(--ink); }
+.ov-top b { background: var(--ink); color: var(--paper); padding: 4px 7px 3px; border-radius: 4px; font-size: 15px; }
+.ov-top small { text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; }
+.ov-top em { margin-left: auto; font-style: normal; color: var(--accent); font-size: 15px; }
+.ov-card strong { font: 650 22px/1.2 var(--display); color: var(--ink); }
+
+.toast { position: absolute; left: 50%; bottom: 104px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; z-index: 28; background: var(--ink); color: var(--paper); font: 600 20px/1 var(--mono); padding: 14px 24px; border-radius: 999px; transition: opacity 0.25s, transform 0.25s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
 .lead { font: 400 36px/1.3 var(--display); font-stretch: 96%; color: var(--ink2); margin-top: 30px; max-width: 900px; }
 .lead.sm { font-size: 29px; max-width: 760px; }
 .w-m { max-width: 700px; }
@@ -296,14 +332,15 @@ s { text-decoration-color: var(--red); text-decoration-thickness: 3px; color: va
 .pinlabel.legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: currentColor; margin-right: 8px; }
 
 /* ── 17 H08 atípico ── */
-.dotplot { display: block; width: 1160px; margin-top: 30px; overflow: visible; }
-.dotplot .axis, .chart .axis { stroke: var(--mute); stroke-width: 2; }
-.dotplot text, .chart text { font: 500 22px var(--mono); fill: var(--mute); text-anchor: middle; }
+.dotplot { display: block; width: 1160px; margin-top: 26px; overflow: visible; }
+.dotplot .axis, .chart .axis { stroke: var(--ink2); stroke-width: 2.5; }
+.dotplot .tick { stroke: var(--ink2); stroke-width: 2; }
+.dotplot text, .chart text { font: 600 22px var(--mono); fill: var(--ink2); text-anchor: middle; }
 .dotplot circle { fill: var(--cyan); transition: 0.6s; }
 .dotplot circle.out { fill: var(--red); filter: drop-shadow(0 0 14px var(--red)); r: 17px; }
-.dotplot .mark { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 6; opacity: 0.8; }
-.dotplot .mark.fence { stroke: var(--amber); stroke-dasharray: none; stroke-width: 3; }
-.dotplot .lbl { fill: var(--ink); text-anchor: start; font-size: 19px; }
+.dotplot .mark { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 6; opacity: 0.88; }
+.dotplot .mark.fence { stroke: var(--amber); stroke-dasharray: none; stroke-width: 3.5; }
+.dotplot .lbl { fill: var(--ink); text-anchor: start; font-size: 20px; font-weight: 600; }
 .dotplot .lbl[text-anchor='end'] { text-anchor: end; } .dotplot .lbl[text-anchor='middle'] { text-anchor: middle; }
 .dotplot .lbl.fence { fill: var(--amber); } .dotplot .lbl.out { fill: var(--red); }
 .plot-cap { font: 450 22px/1 var(--display); color: var(--mute); margin-top: 6px; }
@@ -362,13 +399,15 @@ s { text-decoration-color: var(--red); text-decoration-thickness: 3px; color: va
 .chain p { flex-basis: 100%; font: 450 24px/1.3 var(--display); color: var(--ink2); }
 
 /* ── 22 H11 valor ── */
-.chart { position: absolute; left: 110px; top: 400px; width: 640px; overflow: visible; }
-.chart .line { fill: none; stroke: var(--cyan); stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 12px var(--cyan)); }
+.chart { position: absolute; left: 110px; top: 390px; width: 660px; overflow: visible; }
+.chart .gridline { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 6; }
+.chart .guide { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 4 5; opacity: 0.7; }
+.chart .line { fill: none; stroke: var(--cyan); stroke-width: 5.5; stroke-linecap: round; filter: drop-shadow(0 0 10px rgba(29, 59, 255, 0.25)); }
 .chart circle { fill: var(--ink); }
 .chart .c-rule { fill: var(--green); } .chart .c-llm { fill: var(--violet); }
-.chart .lbl { fill: var(--ink); text-anchor: start; font-size: 21px; }
-.chart .eq { fill: var(--cyan); font-size: 26px; font-weight: 700; text-anchor: start; }
-.chart .cap { font-size: 18px; }
+.chart .lbl { fill: var(--ink); text-anchor: start; font-size: 21px; font-weight: 600; }
+.chart .eq { fill: var(--cyan); font-size: 25px; font-weight: 700; text-anchor: start; }
+.chart .cap { font-size: 18px; fill: var(--mute); }
 .side-notes { position: absolute; left: 980px; top: 440px; width: 760px; }
 .side-notes .note:first-child { margin-top: 0; }
 

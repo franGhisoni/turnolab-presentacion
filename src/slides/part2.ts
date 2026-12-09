@@ -146,9 +146,9 @@ export const part2: Slide[] = [
           <span class="seg ok" data-a="grow" data-s="1" style="--w: 5"></span><em>≤ 5 min con restauración a un punto en el tiempo, más un backup diario en otra cuenta ${tag('S-15')}</em></div>
         <h3 data-s="0">RTO <small>objetivo: 40 min para volver</small></h3>
         <div class="track" data-s="0"><i class="goal" style="--at: 40"></i>
-          <span class="seg bad" data-a="grow" data-s="0" style="--w: 6">6</span><span class="seg bad" data-a="grow" data-s="0" style="--w: 22">22</span><span class="seg bad" data-a="grow" data-s="0" style="--w: 15">15</span><em class="t-red">= 43</em></div>
+          <span class="seg bad" data-a="grow" data-s="0" style="--w: 6">6 det.</span><span class="seg bad" data-a="grow" data-s="0" style="--w: 22">22 restaurar</span><span class="seg bad" data-a="grow" data-s="0" style="--w: 15">15 validar</span><em class="t-red">= 43 min</em></div>
         <div class="track" data-s="2"><i class="goal" style="--at: 40"></i>
-          <span class="seg ok" data-a="grow" data-s="2" style="--w: 3">3</span><span class="seg ok" data-a="grow" data-s="2" style="--w: 18">18</span><span class="seg ok" data-a="grow" data-s="2" style="--w: 15">15 validar</span><em class="t-green">= 36, estimado y no medido</em></div>
+          <span class="seg ok" data-a="grow" data-s="2" style="--w: 3">3</span><span class="seg ok" data-a="grow" data-s="2" style="--w: 18">18 restaurar</span><span class="seg ok" data-a="grow" data-s="2" style="--w: 15">15 validar</span><em class="t-green">= 36 min, estimado y no medido</em></div>
       </div>
       ${decision(3, 'D-005', 'Degradar a modo esencial (USD 65) y recuperar con PITR y backup en otra cuenta (hasta USD 85).', 'Un tercer nodo, y usar la réplica como backup.', 'la Secretaría necesita reportes durante el pico o el proveedor no demuestra PITR ni zonas.')}`,
     scene: (k) => ({ f: 'wave', cam: [0.3, 1.1, 13.6], look: [1.2, 0, 0], cr: { p: [7.6, 2.0, 0], s: 1.05, c: (['red', 'amber', 'green', 'green'] as const)[k] } }),
@@ -281,16 +281,16 @@ export const part2: Slide[] = [
     html: `
       ${kick('H08', 'Lo que el promedio esconde')}
       ${title('Un 20 entre los 4.')}
-      <svg class="dotplot" viewBox="0 0 1060 240" data-s="0">
-        <line class="axis" x1="40" y1="184" x2="1020" y2="184" />
-        ${[0, 5, 10, 15, 20].map((d) => `<text x="${60 + d * 42}" y="222">${d}</text>`).join('')}
+      <svg class="dotplot" viewBox="0 0 1060 250" data-s="0">
+        <line class="axis" x1="40" y1="194" x2="1020" y2="194" />
+        ${[0, 5, 10, 15, 20].map((d) => `<line class="tick" x1="${60 + d * 42}" y1="194" x2="${60 + d * 42}" y2="204" /><text x="${60 + d * 42}" y="232">${d}</text>`).join('')}
         ${dot(2, 0)}${dot(3, 0)}${dot(3, 1)}${dot(4, 0)}${dot(5, 0)}${dot(5, 1)}${dot(6, 0)}
         <circle cx="${60 + 20 * 42}" cy="150" r="13" data-at="1:out" />
         <g data-s="1">
-          <line class="mark med" x1="${60 + 4.5 * 42}" y1="40" x2="${60 + 4.5 * 42}" y2="184" /><text class="lbl" x="${60 + 4.5 * 42 - 10}" y="30" text-anchor="end">mediana 4,5</text>
-          <line class="mark" x1="${60 + 6 * 42}" y1="70" x2="${60 + 6 * 42}" y2="184" /><text class="lbl" x="${60 + 6 * 42 + 10}" y="64">media 6</text>
-          <line class="mark fence" x1="${60 + 9.25 * 42}" y1="20" x2="${60 + 9.25 * 42}" y2="184" /><text class="lbl fence" x="${60 + 9.25 * 42 + 12}" y="30">cerca 9,25 = Q3 + 1,5 × IQR</text>
-          <text class="lbl out" x="${60 + 20 * 42}" y="112" text-anchor="middle">se investiga</text>
+          <line class="mark med" x1="${60 + 4.5 * 42}" y1="42" x2="${60 + 4.5 * 42}" y2="194" /><text class="lbl" x="${60 + 4.5 * 42 - 12}" y="34" text-anchor="end">mediana 4,5</text>
+          <line class="mark" x1="${60 + 6 * 42}" y1="78" x2="${60 + 6 * 42}" y2="194" /><text class="lbl" x="${60 + 6 * 42 + 12}" y="72">media 6</text>
+          <line class="mark fence" x1="${60 + 9.25 * 42}" y1="22" x2="${60 + 9.25 * 42}" y2="194" /><text class="lbl fence" x="${60 + 9.25 * 42 + 14}" y="34">cerca 9,25 = Q3 + 1,5 × IQR</text>
+          <text class="lbl out" x="${60 + 20 * 42}" y="112" text-anchor="middle">se investiga (20 d)</text>
         </g>
       </svg>
       <p class="plot-cap" data-s="0">Días hasta la práctica repuesta · 8 casos ${tag('FICTICIO')}</p>

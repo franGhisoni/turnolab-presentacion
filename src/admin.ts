@@ -1,12 +1,13 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/jetbrains-mono';
 import './admin.css';
-import { advance, fmt, planUntil, SLIDES, TOTAL } from './deck';
+import { advance, fmt, hitoIndex, HITOS, planUntil, SLIDES, speakerOf, TOTAL } from './deck';
 import { createSync } from './sync';
 
 /**
- * Vista del presentador: qué decir en cada slide, qué revela el próximo clic,
- * cronómetro contra el plan y control de la pantalla principal.
+ * Vista del presentador: qué decir en cada slide (sincronizado al paso),
+ * reparto de oradores, salto rápido por hito para Q&A, cronómetro contra el plan
+ * y control remoto de pausa y modo proyector.
  */
 const sync = createSync();
 const root = document.querySelector<HTMLElement>('#admin')!;
@@ -18,9 +19,12 @@ root.innerHTML = `
     <div class="where"><b></b><small></small></div>
     <span class="link" title="Conexión con las otras pantallas"></span>
   </header>
+  <nav class="hitos" aria-label="Salto rápido por hito">
+    ${HITOS.map((h) => `<button type="button" data-hito="${h}">${h}</button>`).join('')}
+  </nav>
   <main>
     <section class="now">
-      <div class="meta"><span class="hito"></span><span class="act"></span><span class="slot"></span></div>
+      <div class="meta"><span class="hito"></span><span class="speaker"></span><span class="act"></span><span class="slot"></span></div>
       <h1></h1>
       <ol class="dots"></ol>
       <p class="warn"></p>
@@ -28,17 +32,30 @@ root.innerHTML = `
       <ul class="notes"></ul>
     </section>
     <aside>
-      <div class="next"><small>Próximo clic</small><b></b><span></span></div>
+      <div class="next"><small>Próximo clic</small><b></b><span></span><em class="handoff" hidden></em></div>
       <div class="mini"><iframe title="Vista previa" loading="lazy"></iframe></div>
       <div class="tools">
         <button data-do="timer">Iniciar cronómetro</button>
-        <button data-do="reset">Reiniciar</button>
+        <button data-do="blackout" title="Tecla B">Pausa pantalla</button>
+        <button data-do="projector" title="Tecla P">Alto contraste</button>
         <button data-do="list">Ir a un slide</button>
         <button data-do="mini">Vista previa</button>
+        <button data-do="connect">Conectar celulares</button>
+        <button data-do="reset">Reiniciar</button>
       </div>
     </aside>
   </main>
-  <nav class="list" hidden><ol>${SLIDES.map((s, i) => `<li data-i="${i}"><i>${String(i + 1).padStart(2, '0')}</i><span>${s.hito ?? s.act}</span><b>${s.label}</b><small>${fmt(s.dur * 1000)}</small></li>`).join('')}</ol></nav>
+  <nav class="list" hidden>
+    <div class="list-head"><b>Saltar a un slide</b><button type="button" data-do="list">Cerrar ✕</button></div>
+    <ol>${SLIDES.map((s, i) => `<li data-i="${i}"><i>${String(i + 1).padStart(2, '0')}</i><span>${s.hito ?? s.act}</span><b>${s.label}</b><em>${speakerOf(i)}</em><small>${fmt(s.dur * 1000)}</small></li>`).join('')}</ol>
+  </nav>
+  <div class="modal" hidden>
+    <div class="modal-box">
+      <div class="modal-head"><b>Conectar celulares del grupo</b><button type="button" data-do="connect">Cerrar ✕</button></div>
+      <p>Abrí esta dirección en los celulares conectados al mismo Wi-Fi. Todos quedan sincronizados en vivo.</p>
+      <div class="urls"></div>
+    </div>
+  </div>
   <footer class="keys">
     <button data-do="prev" aria-label="Anterior">‹ Anterior</button>
     <button data-do="next" aria-label="Siguiente">Siguiente ›</button>
@@ -48,14 +65,24 @@ const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector
 const clock = $('.clock b');
 const pace = $('.pace');
 const list = $('.list');
+const modal = $('.modal');
 const mini = $('.mini');
 const frame = $<HTMLIFrameElement>('.mini iframe');
 let slideAt = Date.now();
 let lastSlide = -1;
+let lastNav = 0;
+
+function activeNoteIndex(step: number, totalSteps: number, totalNotes: number) {
+  if (totalNotes <= 1) return 0;
+  if (totalSteps <= 0) return 0;
+  if (totalNotes === totalSteps + 1) return Math.min(totalNotes - 1, step);
+  return Math.min(totalNotes - 1, Math.round((step / totalSteps) * (totalNotes - 1)));
+}
 
 function render() {
   const s = sync.get();
   const slide = SLIDES[s.slide];
+  const sp = speakerOf(s.slide);
   if (s.slide !== lastSlide) {
     lastSlide = s.slide;
     slideAt = Date.now();
@@ -65,30 +92,52 @@ function render() {
   $('.where small').textContent = slide.steps.length ? `paso ${s.step} de ${slide.steps.length}` : 'sin pasos';
   $('.hito').textContent = slide.hito ?? '';
   $('.hito').hidden = !slide.hito;
+  $('.speaker').textContent = sp;
   $('.act').textContent = slide.act;
   $('.now h1').textContent = slide.label;
   $('.dots').innerHTML = ['Entrada', ...slide.steps]
-    .map((label, i) => `<li class="${i < s.step ? 'done' : i === s.step ? 'on' : ''}"><i></i>${label}</li>`)
+    .map((label, i) => `<li data-step="${i}" class="${i < s.step ? 'done' : i === s.step ? 'on' : ''}"><i></i>${label}</li>`)
     .join('');
   const warn = $('.warn');
   warn.textContent = slide.warn ?? '';
   warn.hidden = !slide.warn;
-  $('.notes').innerHTML = slide.notes.map((n) => `<li>${n}</li>`).join('');
+
+  const focusNote = activeNoteIndex(s.step, slide.steps.length, slide.notes.length);
+  $('.notes').innerHTML = slide.notes
+    .map((n, i) => `<li class="${i === focusNote ? 'cur' : i < focusNote ? 'past' : ''}">${n}</li>`)
+    .join('');
 
   const nextEl = $('.next');
+  const handoff = $('.handoff');
   const upcoming = SLIDES[s.slide + 1];
+  handoff.hidden = true;
   if (s.step < slide.steps.length) {
     nextEl.querySelector('b')!.textContent = slide.steps[s.step];
     nextEl.querySelector('span')!.textContent = 'en este slide';
   } else if (upcoming) {
     nextEl.querySelector('b')!.textContent = upcoming.label;
     nextEl.querySelector('span')!.textContent = `slide ${s.slide + 2} · ${upcoming.hito ?? upcoming.act}`;
+    const nextSp = speakerOf(s.slide + 1);
+    if (nextSp !== sp) {
+      handoff.textContent = `Pasa la posta → ${nextSp}`;
+      handoff.hidden = false;
+    }
   } else {
     nextEl.querySelector('b')!.textContent = 'Fin de la presentación';
-    nextEl.querySelector('span')!.textContent = '';
+    nextEl.querySelector('span')!.textContent = 'Listos para preguntas del jurado';
   }
+
+  root.querySelectorAll<HTMLElement>('.hitos button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.hito === slide.hito);
+  });
   list.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i === s.slide));
   $('[data-do="timer"]').textContent = s.started ? 'Pausar cronómetro' : s.paused ? 'Reanudar cronómetro' : 'Iniciar cronómetro';
+  const bBtn = $('[data-do="blackout"]');
+  bBtn.classList.toggle('active-warn', s.blackout);
+  bBtn.textContent = s.blackout ? 'Reanudar pantalla' : 'Pausa pantalla';
+  const pBtn = $('[data-do="projector"]');
+  pBtn.classList.toggle('active', s.projector);
+  pBtn.textContent = s.projector ? 'Alto contraste: ON' : 'Alto contraste';
   tick();
 }
 
@@ -116,16 +165,55 @@ function tick() {
 }
 
 const go = (dir: 1 | -1) => {
+  const now = Date.now();
+  if (now - lastNav < 160) return;
+  lastNav = now;
   const patch = advance(sync.get(), dir);
-  if (Object.keys(patch).length) sync.set(patch);
+  if (Object.keys(patch).length) sync.set({ ...patch, blackout: false });
   navigator.vibrate?.(12);
 };
 
+async function openConnect() {
+  const showModal = modal.hidden;
+  modal.hidden = !showModal;
+  if (!showModal) return;
+  const box = $('.urls');
+  box.innerHTML = '<small>Buscando direcciones de red…</small>';
+  try {
+    const res = await fetch('/api/info');
+    const data = (await res.json()) as { urls: string[] };
+    const urls = data.urls.length ? data.urls : [location.href];
+    box.innerHTML = urls
+      .map((u) => `<div class="url-row"><code>${u}</code><button type="button" data-copy="${u}">Copiar</button></div>`)
+      .join('');
+  } catch {
+    box.innerHTML = `<div class="url-row"><code>${location.href}</code><button type="button" data-copy="${location.href}">Copiar</button></div>`;
+  }
+}
+
 root.addEventListener('click', (e) => {
   const t = e.target as HTMLElement;
+  const copyBtn = t.closest<HTMLElement>('[data-copy]');
+  if (copyBtn) {
+    navigator.clipboard?.writeText(copyBtn.dataset.copy!).catch(() => {});
+    copyBtn.textContent = 'Copiado';
+    setTimeout(() => (copyBtn.textContent = 'Copiar'), 1400);
+    return;
+  }
+  const hitoBtn = t.closest<HTMLElement>('[data-hito]');
+  if (hitoBtn) {
+    const idx = hitoIndex(hitoBtn.dataset.hito!);
+    if (idx >= 0) sync.set({ slide: idx, step: 0, blackout: false });
+    return;
+  }
+  const dot = t.closest<HTMLElement>('.dots li[data-step]');
+  if (dot) {
+    sync.set({ step: Number(dot.dataset.step), blackout: false });
+    return;
+  }
   const li = t.closest<HTMLElement>('.list li');
   if (li) {
-    sync.set({ slide: Number(li.dataset.i), step: 0 });
+    sync.set({ slide: Number(li.dataset.i), step: 0, blackout: false });
     list.hidden = true;
     return;
   }
@@ -134,14 +222,32 @@ root.addEventListener('click', (e) => {
   if (act === 'next') go(1);
   else if (act === 'prev') go(-1);
   else if (act === 'timer') toggleTimer();
+  else if (act === 'blackout') sync.set({ blackout: !sync.get().blackout });
+  else if (act === 'projector') sync.set({ projector: !sync.get().projector });
+  else if (act === 'connect') void openConnect();
   else if (act === 'reset') {
-    if (confirm('¿Volver a la portada y poner el cronómetro en cero?')) sync.set({ slide: 0, step: 0, started: null, paused: 0 });
+    if (confirm('¿Volver a la portada y poner el cronómetro en cero en todas las pantallas?')) sync.reset();
   } else if (act === 'list') list.hidden = !list.hidden;
   else if (act === 'mini') {
     const on = mini.classList.toggle('on');
     frame.src = on ? '/?preview&lite' : 'about:blank';
   }
 });
+
+/* Gestos swipe en celular sobre el área de notas (solo si el gesto es claramente horizontal). */
+let touchX = 0;
+let touchY = 0;
+$('.now').addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1) return;
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+}, { passive: true });
+$('.now').addEventListener('touchend', (e) => {
+  if (e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.8) go(dx < 0 ? 1 : -1);
+}, { passive: true });
 
 function toggleTimer() {
   const s = sync.get();
@@ -150,9 +256,12 @@ function toggleTimer() {
 }
 
 addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); }
-  else if (e.key === 'Escape') list.hidden = true;
+  else if (k === 'b' || e.key === '.') { e.preventDefault(); sync.set({ blackout: !sync.get().blackout }); }
+  else if (k === 'p') { e.preventDefault(); sync.set({ projector: !sync.get().projector }); }
+  else if (e.key === 'Escape') { list.hidden = true; modal.hidden = true; }
 });
 
 sync.on(render);

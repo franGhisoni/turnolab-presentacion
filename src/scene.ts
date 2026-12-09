@@ -66,6 +66,7 @@ void main() {
 }`;
 
 const POINTS_FRAG = /* glsl */ `
+uniform float uProjector;
 varying vec3 vCol;
 void main() {
   /* Tinta sobre papel: lo que en la paleta es brillante acá es oscuro y presente; lo tenue, gris claro. */
@@ -74,9 +75,9 @@ void main() {
   if (a < 0.01) discard;
   float L = max(vCol.r, max(vCol.g, vCol.b));
   float sat = (L - min(vCol.r, min(vCol.g, vCol.b))) / max(L, 1e-3);
-  vec3 hue = vCol / max(L, 1e-3) * 0.5;
-  vec3 ink = mix(vec3(0.07, 0.075, 0.085), hue, smoothstep(0.35, 0.6, sat));
-  float prom = clamp(L * 1.3, 0.16, 1.0);
+  vec3 hue = vCol / max(L, 1e-3) * mix(0.5, 0.42, uProjector);
+  vec3 ink = mix(vec3(0.06, 0.065, 0.08), hue, smoothstep(0.35, 0.6, sat));
+  float prom = clamp(L * mix(1.3, 1.45, uProjector), mix(0.18, 0.24, uProjector), 1.0);
   gl_FragColor = vec4(pow(ink, vec3(2.2)), a * prom);
 }`;
 
@@ -197,6 +198,7 @@ uniform float uRad;
 uniform vec4 uTint;
 uniform float uSweep;
 uniform float uOpacity;
+uniform float uProjector;
 varying vec3 vWorld;
 varying vec3 vN;
 varying vec2 vLocal;
@@ -221,47 +223,57 @@ void main() {
   vec3 outW = normalize(uX * od.x + uY * od.y + 1e-5 * uX);
   float th = pow(rim, 1.8) * 1.35;
   vec3 n = normalize(-uBack * cos(th) + outW * sin(th) + (uX * q.x + uY * q.y) * 0.05);
-  float spread = 0.02 + 0.11 * rim;
+  float spread = 0.024 + 0.12 * rim;
   vec3 dG = through(v, n, 1.5);
   float soft = 1.0 + rim * 2.6;
-  float aR = beamAmt(through(v, n, 1.5 - spread), soft) * uBeams;
-  float aG = beamAmt(dG, soft) * uBeams;
-  float aB = beamAmt(through(v, n, 1.5 + spread), soft) * uBeams;
+  float beamScale = uBeams * mix(1.0, 0.55, uProjector);
+  float aR = beamAmt(through(v, n, 1.5 - spread), soft) * beamScale;
+  float aG = beamAmt(dG, soft) * beamScale;
+  float aB = beamAmt(through(v, n, 1.5 + spread), soft) * beamScale;
   vec3 base = paperCol(dG);
   vec3 col = vec3(mix(base.r, uBeamCol.r, aR), mix(base.g, uBeamCol.g, aG), mix(base.b, uBeamCol.b, aB));
-  /* Cara plana: vidrio esmerilado claro, para leer encima. */
-  col = mix(col, vec3(0.975, 0.975, 0.965), face * 0.5);
+  /* Cara plana: vidrio esmerilado alabastro de alto contraste para lectura en proyector. */
+  col = mix(col, vec3(0.986, 0.986, 0.98), face * mix(0.66, 0.86, uProjector));
   /* Vidrio teñido: el estado de la tarjeta (rival, regla, confirmada) le da color al cristal. */
   vec3 tint = pow(uTint.rgb, vec3(0.8));
-  col *= mix(vec3(1.0), tint, uTint.a * (0.14 + 0.3 * rim));
+  col *= mix(vec3(1.0), tint, uTint.a * (0.14 + 0.34 * rim));
   vec3 r = reflect(v, n);
   float fres = 0.04 + 0.96 * pow(1.0 - abs(dot(v, n)), 5.0);
-  col = mix(col, vec3(1.0), fres * 0.5);
-  /* Sombra interna suave que crece hacia el canto: da volumen sin dibujar una línea. */
-  col *= 1.0 - 0.16 * pow(rim, 2.0) * (1.0 - fres);
-  col += pow(max(dot(r, normalize(vec3(-0.45, 0.6, 0.65))), 0.0), 40.0) * 0.7;
+  col = mix(col, vec3(1.0), fres * mix(0.45, 0.25, uProjector));
+  /* Canto óptico: densidad de borde borosilicato (grafito-cobalto sutil) para que la losa se recorte nítida sobre papel. */
+  vec3 edgeInk = mix(vec3(0.74, 0.77, 0.84), tint * 0.72, uTint.a * 0.7);
+  col = mix(col, col * edgeInk, pow(rim, 1.55) * mix(0.58, 0.85, uProjector) * (1.0 - fres * 0.45));
+  /* Sombra direccional inferior-derecha y filo de luz superior-izquierda: dan volumen físico real. */
+  float bevelLit = clamp(dot(normalize(od + vec2(1e-4)), normalize(vec2(-0.6, 0.8))), -1.0, 1.0);
+  col *= 1.0 - max(0.0, -bevelLit) * pow(rim, 1.8) * mix(0.22, 0.34, uProjector);
+  col += max(0.0, bevelLit) * pow(rim, 2.2) * 0.14;
+  col += pow(max(dot(r, normalize(vec3(-0.45, 0.6, 0.65))), 0.0), 42.0) * 0.68;
+  /* Filo óptico exterior sutil: asegura contorno legible incluso en proyectores de bajo contraste. */
+  float outerLine = smoothstep(0.82, 0.98, rim) * (1.0 - smoothstep(0.98, 1.0, rim));
+  col *= 1.0 - outerLine * mix(0.16, 0.3, uProjector);
   /* Destello de llegada: una franja diagonal de luz cruza la tarjeta, con borde prismático. */
   if (uSweep > 0.0 && uSweep < 1.0) {
     float d = (q.x * 0.8 - q.y * 0.6) - mix(-1.8, 1.8, uSweep);
     float band = exp(-d * d * 14.0);
-    col += vec3(exp(-pow(d + 0.06, 2.0) * 30.0), exp(-d * d * 30.0), exp(-pow(d - 0.06, 2.0) * 30.0)) * 0.22 + band * 0.25;
+    col += vec3(exp(-pow(d + 0.06, 2.0) * 30.0), exp(-d * d * 30.0), exp(-pow(d - 0.06, 2.0) * 30.0)) * 0.2 + band * 0.22;
   }
   gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(2.2)), uOpacity);
 }`;
 
 const SKY_FRAG = /* glsl */ `
 uniform vec3 uAccent;
+uniform float uProjector;
 ${BEAMS_GLSL}
 varying vec3 vDir;
 void main() {
   vec3 d = normalize(vDir);
-  vec3 col = paperCol(d);
+  vec3 col = mix(paperCol(d), vec3(0.955, 0.955, 0.945), uProjector * 0.7);
   vec2 uv = vec2(atan(d.x, -d.z), asin(clamp(d.y, -1.0, 1.0))) * 8.0;
   vec2 g = abs(fract(uv) - 0.5);
   float line = smoothstep(0.482, 0.5, max(g.x, g.y));
-  col = mix(col, vec3(0.07), line * 0.035 * (1.0 - uBeams * 0.8));
+  col = mix(col, vec3(0.07), line * 0.035 * (1.0 - uBeams * 0.8) * (1.0 - uProjector * 0.5));
   /* Franjas diagonales que se deslizan. El fondo es opaco, así que el vidrio las refracta. */
-  if (uBeams > 0.001) col = mix(col, uBeamCol, beamAmt(d, 1.0) * uBeams);
+  if (uBeams > 0.001) col = mix(col, uBeamCol, beamAmt(d, 1.0) * uBeams * mix(1.0, 0.55, uProjector));
   gl_FragColor = vec4(pow(col, vec3(2.2)), 1.0);
 }`;
 
@@ -339,7 +351,8 @@ export function createScene(canvas: HTMLCanvasElement) {
   scene.environmentIntensity = 0.32;
 
   /* Cielo: opaco, para que el cristal lo refracte. */
-  const skyU = { uAccent: { value: new THREE.Color(0.3, 0.6, 1) }, uBeams: { value: 0 }, uTime: { value: 0 }, uBeamCol: { value: new THREE.Color(0.11, 0.23, 1) } };
+  const uProjector = { value: 0 };
+  const skyU = { uAccent: { value: new THREE.Color(0.3, 0.6, 1) }, uBeams: { value: 0 }, uTime: { value: 0 }, uBeamCol: { value: new THREE.Color(0.11, 0.23, 1) }, uProjector };
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(90, 48, 32),
     new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: skyU, side: THREE.BackSide, depthWrite: false }),
@@ -374,7 +387,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   geo.setAttribute('aColTo', aColTo);
   geo.setAttribute('aColFrom', aColFrom);
   geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
-  const pU = { uMix: { value: 1 }, uTime: { value: 0 }, uPx: { value: 60 } };
+  const pU = { uMix: { value: 1 }, uTime: { value: 0 }, uPx: { value: 60 }, uProjector };
   const points = new THREE.Points(
     geo,
     new THREE.ShaderMaterial({
@@ -418,9 +431,10 @@ export function createScene(canvas: HTMLCanvasElement) {
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  const dustMat = new THREE.PointsMaterial({
     size: 0.08, color: new THREE.Color('#2b2d33'), opacity: 0.32, depthWrite: false, transparent: true,
-  })));
+  });
+  scene.add(new THREE.Points(dustGeo, dustMat));
 
   /* ── El cristal: un turno ── */
   const crystal = new THREE.Group();
@@ -453,15 +467,6 @@ export function createScene(canvas: HTMLCanvasElement) {
     dispersion: low ? 0 : 6, attenuationColor: new THREE.Color(0.75, 0.85, 0.96), attenuationDistance: 4,
     specularIntensity: 1, envMapIntensity: 3.6, flatShading: true,
   });
-  /* Brillo de borde, para que las caras del vidrio se lean sobre el fondo oscuro. */
-  tetraMat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>
-      float tFres = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.2);
-      totalEmissiveRadiance += vec3(0.0) * tFres;`,
-    );
-  };
   const edgeGlow = new THREE.LineBasicMaterial({ color: new THREE.Color('#111215'), transparent: true, opacity: 0.8, depthWrite: false });
   const tetra = new THREE.Mesh(tetraGeo, tetraMat);
   tetra.add(new THREE.LineSegments(new THREE.EdgesGeometry(tetraGeo), edgeGlow));
@@ -469,23 +474,49 @@ export function createScene(canvas: HTMLCanvasElement) {
   const orbMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(0.008, 0.009, 0.012), metalness: 0.2, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 2.2,
   });
-  /* El borde frío va dentro del sombreado del orbe, así sobrevive a la refracción del tetraedro. */
+  /* Deformación líquida y borde frío en GPU (cero cómputo de vértices en CPU por cuadro). */
   orbMat.onBeforeCompile = (shader) => {
     shader.uniforms.uRim = orbRim;
+    shader.uniforms.uOrbTime = pU.uTime;
+    shader.vertexShader =
+      `uniform float uOrbTime;
+      float orbDisp(vec3 p, float t) {
+        return 1.0 + 0.11 * sin(p.x * 3.1 + t * 1.3) * sin(p.y * 2.7 - t * 1.1)
+          + 0.07 * sin(p.z * 4.3 + t * 1.7 + p.x * 2.0)
+          + 0.04 * sin((p.x + p.y + p.z) * 6.0 - t * 2.2);
+      }\n` +
+      shader.vertexShader
+        .replace(
+          '#include <beginnormal_vertex>',
+          `#include <beginnormal_vertex>
+          float _e = 0.02;
+          vec3 _p0 = normalize(position);
+          vec3 _t1 = normalize(abs(_p0.y) < 0.9 ? cross(_p0, vec3(0.0, 1.0, 0.0)) : cross(_p0, vec3(1.0, 0.0, 0.0)));
+          vec3 _t2 = cross(_p0, _t1);
+          vec3 _q0 = position * orbDisp(position, uOrbTime);
+          vec3 _p1 = normalize(position + _t1 * _e);
+          vec3 _p2 = normalize(position + _t2 * _e);
+          vec3 _q1 = _p1 * orbDisp(_p1, uOrbTime);
+          vec3 _q2 = _p2 * orbDisp(_p2, uOrbTime);
+          objectNormal = normalize(cross(_q1 - _q0, _q2 - _q0));`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `vec3 transformed = position * orbDisp(position, uOrbTime);`,
+        );
     shader.fragmentShader = 'uniform vec3 uRim;\n' + shader.fragmentShader.replace(
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
       float orbFres = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.4);
-      totalEmissiveRadiance += uRim * orbFres * 0.6;`,
+      totalEmissiveRadiance += uRim * orbFres * 0.65;`,
     );
   };
-  const icoSrc = new THREE.IcosahedronGeometry(1, low ? 6 : 10);
+  const icoSrc = new THREE.IcosahedronGeometry(1, low ? 5 : 8);
   icoSrc.deleteAttribute('uv');
   icoSrc.deleteAttribute('normal');
   const orbGeo = mergeVertices(icoSrc);
   icoSrc.dispose();
   orbGeo.computeVertexNormals();
-  const orbBase = (orbGeo.getAttribute('position').array as Float32Array).slice();
   const orb = new THREE.Mesh(orbGeo, orbMat);
   orb.scale.setScalar(0.33);
   darkG.add(tetra, orb);
@@ -531,7 +562,7 @@ export function createScene(canvas: HTMLCanvasElement) {
       const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
         vertexShader: SLAB_VERT, fragmentShader: SLAB_FRAG, transparent: true, depthWrite: false,
         uniforms: {
-          uBeams: skyU.uBeams, uTime: skyU.uTime, uBeamCol: skyU.uBeamCol, uBack: { value: new THREE.Vector3() },
+          uBeams: skyU.uBeams, uTime: skyU.uTime, uBeamCol: skyU.uBeamCol, uProjector, uBack: { value: new THREE.Vector3() },
           uX: { value: new THREE.Vector3() }, uY: { value: new THREE.Vector3() }, uHalf: { value: new THREE.Vector2(1, 1) }, uRad: { value: 30 }, uTint: { value: new THREE.Vector4(1, 1, 1, 0) }, uSweep: { value: 0 }, uOpacity: { value: 1 },
         },
       }));
@@ -544,6 +575,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     return slabPool[i];
   }
   const sX = new THREE.Vector3(), sY = new THREE.Vector3(), sZ = new THREE.Vector3(), sP = new THREE.Vector3();
+  const sNX = new THREE.Vector3(), sNY = new THREE.Vector3(), sSc = new THREE.Vector3();
   /**
    * `frame`: esquinas del panel en el mundo. Cada tarjeta: rectángulo en px del
    * panel (1920×1080), radio de esquina y opacidad.
@@ -556,26 +588,31 @@ export function createScene(canvas: HTMLCanvasElement) {
       sY.subVectors(bl, tl).divideScalar(1080);
       const px = sX.length();
       const w = Math.round(c.w), h = Math.round(c.h);
+      const rad = Math.min(Math.max(c.r, 46), w / 2 - 1, h / 2 - 1, SLAB_DEPTH / 2 - 0.5);
       const key = `${w}x${h}x${Math.round(c.r)}`;
       let g = slabGeo.get(key);
       if (!g) {
-        g = new RoundedBoxGeometry(w, h, SLAB_DEPTH, 10, Math.min(Math.max(c.r, 46), w / 2 - 1, h / 2 - 1, SLAB_DEPTH / 2 - 0.5));
+        if (slabGeo.size > 64) {
+          const oldest = slabGeo.keys().next().value;
+          if (oldest) { slabGeo.get(oldest)?.dispose(); slabGeo.delete(oldest); }
+        }
+        g = new RoundedBoxGeometry(w, h, SLAB_DEPTH, 10, rad);
         slabGeo.set(key, g);
       }
       m.geometry = g;
       sP.copy(tl).addScaledVector(sX, c.x + c.w / 2).addScaledVector(sY, c.y + c.h / 2);
-      const X = sX.clone().normalize();
-      const Y = sY.clone().normalize().negate();
-      sZ.crossVectors(X, Y).normalize();
+      sNX.copy(sX).normalize();
+      sNY.copy(sY).normalize().negate();
+      sZ.crossVectors(sNX, sNY).normalize();
       sP.addScaledVector(sZ, (-SLAB_DEPTH / 2) * px);
       const ks = px * c.k;
-      m.matrix.makeBasis(X, Y, sZ).scale(new THREE.Vector3(ks, ks, ks)).setPosition(sP);
+      m.matrix.makeBasis(sNX, sNY, sZ).scale(sSc.set(ks, ks, ks)).setPosition(sP);
       m.matrixWorldNeedsUpdate = true;
       m.material.uniforms.uBack.value.copy(sZ).negate();
-      m.material.uniforms.uX.value.copy(X);
-      m.material.uniforms.uY.value.copy(Y);
+      m.material.uniforms.uX.value.copy(sNX);
+      m.material.uniforms.uY.value.copy(sNY);
       m.material.uniforms.uHalf.value.set(w / 2, h / 2);
-      m.material.uniforms.uRad.value = Math.min(Math.max(c.r, 46), w / 2 - 1, h / 2 - 1, SLAB_DEPTH / 2 - 0.5);
+      m.material.uniforms.uRad.value = rad;
       m.material.uniforms.uOpacity.value = c.o;
       m.material.uniforms.uTint.value.fromArray(c.t);
       m.material.uniforms.uSweep.value = c.sw;
@@ -803,15 +840,6 @@ export function createScene(canvas: HTMLCanvasElement) {
       qWant.setFromEuler(eWant.set(0.42 + Math.sin(t * 0.3) * 0.1, t * 0.25, Math.sin(t * 0.2) * 0.08));
       darkG.quaternion.copy(crystal.quaternion).invert().multiply(qWant);
       orbRim.value.setRGB(tint.r * 0.9, tint.g * 0.9, tint.b * 0.9);
-      const pa = orbGeo.getAttribute('position');
-      const arr = pa.array as Float32Array;
-      for (let i = 0; i < arr.length; i += 3) {
-        const x = orbBase[i], y = orbBase[i + 1], z = orbBase[i + 2];
-        const d = 1 + 0.11 * Math.sin(x * 3.1 + t * 1.3) * Math.sin(y * 2.7 - t * 1.1) + 0.07 * Math.sin(z * 4.3 + t * 1.7 + x * 2.0) + 0.04 * Math.sin((x + y + z) * 6.0 - t * 2.2);
-        arr[i] = x * d; arr[i + 1] = y * d; arr[i + 2] = z * d;
-      }
-      pa.needsUpdate = true;
-      orbGeo.computeVertexNormals();
     }
     glassOrb.scale.setScalar(Math.max(0.0001, goS.v));
     glassOrb.visible = goS.v > 0.002;
@@ -860,10 +888,13 @@ export function createScene(canvas: HTMLCanvasElement) {
   const frameNow = () => frameAt(camPos, camLook);
   /** Cuadro donde va a quedar la cámara al terminar el vuelo (para el slide que llega). */
   const frameTarget = () => frameAt(f1.p, f1.l);
+  const _camDir = new THREE.Vector3();
+  const _tmpTo = new THREE.Vector3();
   /** Punto del mundo a píxeles de la ventana, con la cámara real. */
   function toScreen(p: THREE.Vector3) {
     v.copy(p).project(camera);
-    const behind = v.z > 1 || p.clone().sub(camera.position).dot(camera.getWorldDirection(new THREE.Vector3())) < 0.2;
+    camera.getWorldDirection(_camDir);
+    const behind = v.z > 1 || _tmpTo.subVectors(p, camera.position).dot(_camDir) < 0.2;
     return { x: (v.x * 0.5 + 0.5) * vw, y: (-v.y * 0.5 + 0.5) * vh, behind };
   }
   /** Como `project`, pero desde donde la cámara va a quedar: para los rótulos del slide que llega. */
@@ -892,6 +923,11 @@ export function createScene(canvas: HTMLCanvasElement) {
     dustGeo.getAttribute('position').needsUpdate = true;
     dustGeo.computeBoundingSphere();
   }
-  return { apply, resize, project, projectRest, setSlabs, toScreen, frameNow, frameTarget, flying, addSign, scatterDust, onFrame: (fn: () => void) => frameListeners.push(fn) };
+  function setProjector(on: boolean, instant = false) {
+    gsap.killTweensOf(uProjector);
+    gsap.to(uProjector, { value: on ? 1 : 0, duration: instant ? 0 : 0.45, ease: 'power2.out' });
+    dustMat.opacity = on ? 0.12 : 0.32;
+  }
+  return { apply, resize, project, projectRest, setSlabs, setProjector, toScreen, frameNow, frameTarget, flying, addSign, scatterDust, onFrame: (fn: () => void) => frameListeners.push(fn) };
 }
 export type Scene3D = ReturnType<typeof createScene>;

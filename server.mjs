@@ -14,8 +14,21 @@ const types = {
   '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json',
 };
 
+const getLanIps = () => {
+  const ips = [];
+  for (const list of Object.values(networkInterfaces()))
+    for (const n of list || [])
+      if (n.family === 'IPv4' && !n.internal) ips.push(n.address);
+  return ips;
+};
+
 const server = createServer(async (req, res) => {
   let path = decodeURIComponent((req.url || '/').split('?')[0]);
+  if (path === '/api/info') {
+    const urls = getLanIps().map((ip) => `http://${ip}:${port}/admin`);
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify({ port, urls }));
+  }
   if (path === '/admin') {
     res.writeHead(302, { Location: '/admin/' });
     return res.end();

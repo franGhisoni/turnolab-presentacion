@@ -4,12 +4,16 @@ import { part1 } from './slides/part1';
 import { part2 } from './slides/part2';
 import { part3 } from './slides/part3';
 
+export type Speaker = 'Fernandez' | 'Ferreyra' | 'Ghisoni';
+
 export interface Slide {
   id: string;
   /** Acto de la narrativa. */
   act: 'Apertura' | 'La propuesta' | 'Costo y continuidad' | 'Cómo se mide' | 'Qué decide solo' | 'El pedido';
   /** Hito de la cátedra, si el slide pertenece a uno. */
   hito?: string;
+  /** Orador asignado (editable por el grupo para la defensa). */
+  speaker?: Speaker;
   /** Título corto, para el presentador. */
   label: string;
   /** Duración planificada, en segundos. */
@@ -27,6 +31,23 @@ export interface Slide {
 export const SLIDES: Slide[] = [...part1, ...part2, ...part3];
 export const HITOS = ['H01', 'H02', 'H03', 'H04', 'H05', 'H06', 'H07', 'H08', 'H09', 'H10', 'H11'];
 export const TOTAL = SLIDES.reduce((s, x) => s + x.dur, 0);
+
+/**
+ * Reparto sugerido por acto para ensayar los pases de posta del Grupo 5
+ * (se puede sobreescribir en cada slide con `speaker` o ajustar desde /admin).
+ */
+const DEFAULT_BY_ACT: Record<Slide['act'], Speaker> = {
+  Apertura: 'Fernandez',
+  'La propuesta': 'Fernandez',
+  'Costo y continuidad': 'Ferreyra',
+  'Cómo se mide': 'Ferreyra',
+  'Qué decide solo': 'Ghisoni',
+  'El pedido': 'Ghisoni',
+};
+export const speakerOf = (i: number): Speaker => SLIDES[i]?.speaker ?? DEFAULT_BY_ACT[SLIDES[i].act];
+
+/** Índice del primer slide de un hito dado (para salto rápido en Q&A). */
+export const hitoIndex = (hito: string) => SLIDES.findIndex((s) => s.hito === hito);
 
 /** Segundos planificados hasta el final del slide `i` (inclusive). */
 export const planUntil = (i: number) => SLIDES.slice(0, i + 1).reduce((s, x) => s + x.dur, 0);
