@@ -30,6 +30,7 @@ ACTS.forEach((act, a) => {
 });
 HITOS.forEach((h) => {
   const first = SLIDES.findIndex((s) => s.hito === h);
+  if (h) return; /* los capítulos ya tienen su cartel de acto */
   if (first < 0) return;
   const p = ANCHORS[first];
   scene.addSign(h, [p[0] + 22, -7.42, p[2] - 26], { h: 22, alpha: 0.42, color: '#1d3bff', flat: true });
@@ -40,18 +41,18 @@ const stage = document.querySelector<HTMLElement>('#stage')!;
 
 stage.innerHTML = `
   <header class="chrome top">
-    <div class="brand"><i></i>TurnoLab</div>
+    <div class="brand"><i></i>Hilván</div>
     <div class="act"></div>
     <ol class="rail">${HITOS.map((h) => `<li data-h="${h}" title="Saltar a ${h}"><span>${h}</span></li>`).join('')}</ol>
   </header>
   <footer class="chrome bottom">
-    <div class="who">TurnoLab · Fernandez · Ferreyra · Ghisoni</div>
+    <div class="who">Hilván · TurnoLab</div>
     <div class="pager"><b></b><span>/ ${String(SLIDES.length).padStart(2, '0')}</span></div>
   </footer>
   <div class="progress"><i></i></div>
   <div class="blackout" hidden>
     <div class="blackout-in">
-      <div class="brand"><i></i>TurnoLab</div>
+      <div class="brand"><i></i>Hilván</div>
       <p>Pausa · Preguntas del jurado</p>
       <small>Presioná <b>B</b> o tocá la pantalla para volver</small>
     </div>
@@ -74,6 +75,7 @@ const holder = document.createElement('div');
 holder.id = 'world';
 document.body.insertBefore(holder, fit);
 const actEl = stage.querySelector<HTMLElement>('.act')!;
+const whoEl = stage.querySelector<HTMLElement>('.who')!;
 const pagerEl = stage.querySelector<HTMLElement>('.pager b')!;
 const progressEl = stage.querySelector<HTMLElement>('.progress i')!;
 const railEls = Array.from(stage.querySelectorAll<HTMLElement>('.rail li'));
@@ -278,8 +280,9 @@ function show(index: number, step: number, instant = false) {
   /* Marco: acto, hitos recorridos, paginado y avance. */
   actEl.textContent = slide.act;
   pagerEl.textContent = String(index + 1).padStart(2, '0');
-  const hi = slide.hito ? HITOS.indexOf(slide.hito) : slide.act === 'El pedido' ? HITOS.length : -1;
-  const lastOfHito = slide.hito && SLIDES[index + 1]?.hito !== slide.hito && step === slide.steps.length;
+  const hi = HITOS.indexOf(slide.act);
+  const lastOfHito = SLIDES[index + 1]?.act !== slide.act && step === slide.steps.length;
+  whoEl.textContent = `Hilván · Expone ${speakerOf(index)}`;
   railEls.forEach((li, i) => {
     li.classList.toggle('on', i === hi);
     li.classList.toggle('done', i < hi || (i === hi && !!lastOfHito));

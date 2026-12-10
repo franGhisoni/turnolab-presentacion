@@ -1,15 +1,13 @@
 import type { SceneSpec } from './scene';
 import type { State } from './sync';
-import { part1 } from './slides/part1';
-import { part2 } from './slides/part2';
-import { part3 } from './slides/part3';
+import { pitch } from './slides/pitch';
 
 export type Speaker = 'Fernandez' | 'Ferreyra' | 'Ghisoni';
 
 export interface Slide {
   id: string;
   /** Acto de la narrativa. */
-  act: 'Apertura' | 'La propuesta' | 'Costo y continuidad' | 'Cómo se mide' | 'Qué decide solo' | 'El pedido';
+  act: 'El problema' | 'La solución' | 'Cómo funciona' | 'Dónde corre' | 'Medición e IA' | 'Confianza y costo' | 'El piloto';
   /** Hito de la cátedra, si el slide pertenece a uno. */
   hito?: string;
   /** Orador asignado (editable por el grupo para la defensa). */
@@ -28,8 +26,9 @@ export interface Slide {
   scene: (step: number) => SceneSpec;
 }
 
-export const SLIDES: Slide[] = [...part1, ...part2, ...part3];
-export const HITOS = ['H01', 'H02', 'H03', 'H04', 'H05', 'H06', 'H07', 'H08', 'H09', 'H10', 'H11'];
+export const SLIDES: Slide[] = pitch;
+/** Capítulos del relato: el riel de arriba y el salto rápido del /admin. */
+export const HITOS: string[] = [...new Set(SLIDES.map((s) => s.act))];
 export const TOTAL = SLIDES.reduce((s, x) => s + x.dur, 0);
 
 /**
@@ -37,17 +36,18 @@ export const TOTAL = SLIDES.reduce((s, x) => s + x.dur, 0);
  * (se puede sobreescribir en cada slide con `speaker` o ajustar desde /admin).
  */
 const DEFAULT_BY_ACT: Record<Slide['act'], Speaker> = {
-  Apertura: 'Fernandez',
-  'La propuesta': 'Fernandez',
-  'Costo y continuidad': 'Ferreyra',
-  'Cómo se mide': 'Ferreyra',
-  'Qué decide solo': 'Ghisoni',
-  'El pedido': 'Ghisoni',
+  'El problema': 'Ghisoni',
+  'La solución': 'Ghisoni',
+  'Cómo funciona': 'Ferreyra',
+  'Dónde corre': 'Ferreyra',
+  'Medición e IA': 'Ferreyra',
+  'Confianza y costo': 'Fernandez',
+  'El piloto': 'Fernandez',
 };
 export const speakerOf = (i: number): Speaker => SLIDES[i]?.speaker ?? DEFAULT_BY_ACT[SLIDES[i].act];
 
 /** Índice del primer slide de un hito dado (para salto rápido en Q&A). */
-export const hitoIndex = (hito: string) => SLIDES.findIndex((s) => s.hito === hito);
+export const hitoIndex = (hito: string) => SLIDES.findIndex((s) => s.act === hito);
 
 /** Segundos planificados hasta el final del slide `i` (inclusive). */
 export const planUntil = (i: number) => SLIDES.slice(0, i + 1).reduce((s, x) => s + x.dur, 0);

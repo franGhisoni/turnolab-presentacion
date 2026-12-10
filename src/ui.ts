@@ -3,7 +3,7 @@
 type Tone = 'amber' | 'green' | 'red' | 'violet' | 'cyan' | 'bone';
 
 const STATE_TONE: Record<string, Tone> = {
-  RECIBIDA: 'amber', CONFIRMADA: 'green', REALIZADO: 'green', REPUESTO: 'green',
+  SOLICITADO: 'amber', ASIGNADO: 'cyan', RECIBIDA: 'amber', CONFIRMADA: 'green', REALIZADO: 'green', REPUESTO: 'green',
   RECHAZADA: 'red', INTERRUMPIDO: 'red', 'EN_REVISIÓN': 'violet', PRELIMINAR: 'amber',
 };
 
