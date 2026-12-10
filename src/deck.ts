@@ -25,6 +25,8 @@ export interface Slide {
   /** Anexo: no entra en el recorrido normal; se abre desde la lista del /admin o el mapa (G) si preguntan. Van al final. */
   anexo?: boolean;
   /** Preguntas del banco (Q01…Q36) que este slide ayuda a responder. */
+  /** Palabras clave para encontrarlo desde el buscador del /admin. */
+  tags?: string[];
   qa?: string[];
   html: string;
   scene: (step: number) => SceneSpec;

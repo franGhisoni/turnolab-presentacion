@@ -793,6 +793,7 @@ const slides: Slide[] = [
     label: 'Anexo · Las cinco reglas, en orden',
     dur: 0,
     anexo: true,
+    tags: ['reglas', 'decide', 'decisión', 'confirma', 'rechaza', 'legajo', 'turno ocupado', 'planilla', 'automático', 'motor', 'cómo funciona'],
     qa: ['Q25', 'Q30', 'Q34'],
     steps: [],
     notes: [
@@ -822,6 +823,7 @@ const slides: Slide[] = [
     label: 'Anexo · Prácticas recuperadas, como rango',
     dur: 0,
     anexo: true,
+    tags: ['medición', 'medir', 'indicador', 'métrica', 'KPI', 'piso', 'techo', 'rango', 'efectividad', 'éxito', 'reclamos', 'tasa de respuesta', 'resultados'],
     qa: ['Q22', 'Q23'],
     steps: [],
     notes: [
@@ -851,6 +853,7 @@ const slides: Slide[] = [
     label: 'Anexo · Qué incluye el costo y qué no',
     dur: 0,
     anexo: true,
+    tags: ['costo', 'precio', 'cuánto', 'mensual', 'dólares', 'USD', 'presupuesto', 'inversión', 'puesta en marcha', 'compartida', 'cuota', 'plata'],
     qa: ['Q08', 'Q10', 'Q11'],
     steps: [],
     notes: [
@@ -884,6 +887,7 @@ const slides: Slide[] = [
     label: 'Anexo · Si se cae algo o se pierde un dato',
     dur: 0,
     anexo: true,
+    tags: ['caída', 'se cae', 'falla', 'backup', 'respaldo', 'RPO', 'RTO', 'desastre', 'exámenes', 'pérdida de datos', 'restaurar', 'continuidad', 'disponibilidad'],
     qa: ['Q31', 'Q32', 'Q33'],
     steps: [],
     notes: [
@@ -918,6 +922,7 @@ const slides: Slide[] = [
     label: 'Anexo · Quién va primero en la cola',
     dur: 0,
     anexo: true,
+    tags: ['prioridad', 'cola', 'orden', 'espera', 'conflictos', 'vencimiento', 'fecha límite', 'quién primero', 'equidad', 'justicia'],
     qa: ['Q24'],
     steps: [],
     notes: [
@@ -950,6 +955,7 @@ const slides: Slide[] = [
     label: 'Anexo · La exportación diaria, no una API',
     dur: 0,
     anexo: true,
+    tags: ['exportación', 'API', 'integración', 'CSV', 'archivo', 'tiempo real', 'sincronización', 'datos viejos', 'frescura', 'sistema académico', 'TI'],
     qa: ['Q13', 'Q34', 'Q35'],
     steps: [],
     notes: [
@@ -979,6 +985,7 @@ const slides: Slide[] = [
     label: 'Anexo · Un flujo fijo, no un agente de IA',
     dur: 0,
     anexo: true,
+    tags: ['IA', 'inteligencia artificial', 'agente', 'autónomo', 'LLM', 'ChatGPT', 'automatizar', 'correo', 'prompt injection', 'extractor'],
     qa: ['Q21', 'Q25', 'Q26'],
     steps: [],
     notes: [
@@ -1009,6 +1016,7 @@ const slides: Slide[] = [
     label: 'Anexo · Quién entra, qué ve y desde dónde',
     dur: 0,
     anexo: true,
+    tags: ['login', 'inicio de sesión', 'contraseña', 'SSO', 'cuenta institucional', 'roles', 'permisos', '2FA', 'segundo factor', 'celular perdido', 'robo', 'seguridad', 'privacidad'],
     qa: ['Q15', 'Q18'],
     steps: [],
     notes: [
@@ -1037,6 +1045,7 @@ const slides: Slide[] = [
     label: 'Anexo · Si deciden irse, no quedan atados',
     dur: 0,
     anexo: true,
+    tags: ['salida', 'irse', 'cancelar', 'dejar', 'lock-in', 'atados', 'proveedor', 'migrar', 'quiebra', 'portabilidad', 'contrato', 'dependencia'],
     qa: ['Q20'],
     steps: [],
     notes: [
@@ -1069,6 +1078,7 @@ const slides: Slide[] = [
     label: 'Anexo · Cuánto trabajo le suma al técnico',
     dur: 0,
     anexo: true,
+    tags: ['técnico', 'carga', 'trabajo', 'horas', 'minutos', 'esfuerzo', 'dos sistemas', 'personal', 'tiempo', 'sobrecarga'],
     qa: ['Q01', 'Q11', 'Q29'],
     steps: [],
     notes: [
@@ -1096,6 +1106,7 @@ const slides: Slide[] = [
     label: 'Anexo · Lo que no les vendemos, y por qué',
     dur: 0,
     anexo: true,
+    tags: ['alternativas', 'descartes', 'servidores propios', 'on-premise', 'big data', 'sensores', 'IoT', 'realidad virtual', 'VR', 'AR', 'MDM', 'celulares', 'escalar'],
     qa: ['Q12', 'Q14', 'Q26'],
     steps: [],
     notes: [

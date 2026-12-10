@@ -53,12 +53,6 @@ main { display: contents; }
 .notes li.cur { border-left-color: var(--accent); background: rgba(79, 107, 255, 0.1); color: #fff; }
 
 aside { display: grid; gap: 8px; padding: 8px 14px; align-content: start; border-top: 1px solid var(--line); background: var(--panel); }
-.nextrow { display: flex; gap: 8px; align-items: stretch; }
-.nextrow .next { flex: 1; min-width: 0; }
-.more { flex: none; font: 600 12px/1 var(--mono); color: var(--mute); padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; }
-.more::after { content: ' ▴'; }
-aside.open .more::after { content: ' ▾'; }
-aside:not(.open) .tools { display: none; }
 
 /* Vista de lo que ve la sala, que además es la superficie del puntero láser */
 .pad { position: relative; aspect-ratio: 16 / 9; background: #000; border-bottom: 1px solid var(--line); overflow: hidden; }
@@ -120,9 +114,18 @@ aside:not(.open) .tools { display: none; }
   .keys { grid-template-columns: 240px 1fr; padding: 14px 40px; }
 }
 
-/* Buscador de preguntas (dentro de «Más») */
-aside:not(.open) .ask { display: none; }
-aside.open { max-height: 62dvh; overflow-y: auto; }
+/* «Más»: herramientas y buscador, desplegados desde arriba */
+.more { flex: none; align-self: stretch; font: 700 13px/1 var(--mono); color: var(--ink); padding: 0 14px; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; }
+.more::after { content: ' ▾'; color: var(--mute); }
+.more[aria-expanded='true'] { background: var(--accent); border-color: var(--accent); }
+.more[aria-expanded='true']::after { content: ' ▴'; color: #fff; }
+.drawer { position: fixed; left: 0; right: 0; bottom: 0; top: var(--barh, 56px); z-index: 9; background: rgba(8, 10, 16, 0.55); }
+.sheet { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: grid; gap: 12px; align-content: start;
+  padding: 12px 14px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom)); background: var(--panel); border-bottom: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+@media (min-width: 760px) { .sheet { margin-left: auto; width: 560px; max-height: calc(100% - 16px); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 0 14px; } }
+
+/* Buscador de preguntas */
+.qgo button small { display: block; margin-top: 4px; font: 500 10.5px/1.3 var(--mono); color: var(--mute); }
 .ask { display: grid; gap: 8px; }
 .qsearch { width: 100%; font: 500 15px/1 var(--display); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; outline: none; }
 .qsearch:focus { border-color: var(--accent); }
@@ -139,4 +142,9 @@ aside.open { max-height: 62dvh; overflow-y: auto; }
 .qa { display: none; font: 450 15px/1.45 var(--display); color: #dbe3ff; }
 .qhit.open .qa { display: grid; gap: 6px; }
 .qa .re { color: var(--mute); }
-@media (min-width: 1100px) { aside, aside.open { max-height: none; overflow-y: auto; min-height: 0; } }
+@media (max-width: 480px) {
+  .bar { gap: 10px; padding-left: 10px; padding-right: 10px; }
+  .pace small { display: none; }
+  .pace b { font-size: 12px; }
+  .more { padding: 0 10px; font-size: 12px; }
+}

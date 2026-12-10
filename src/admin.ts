@@ -19,7 +19,25 @@ root.innerHTML = `
     <div class="pace"><b>Sin iniciar</b><small></small></div>
     <div class="where"><b></b><small></small></div>
     <span class="link" title="Conexión con las otras pantallas"></span>
+    <button type="button" class="more" data-do="more" aria-expanded="false">Más</button>
   </header>
+  <div class="drawer" hidden>
+    <div class="sheet">
+      <div class="tools">
+        <button data-do="timer">Iniciar cronómetro</button>
+        <button data-do="blackout" title="Tecla B">Pausa pantalla</button>
+        <button data-do="projector" title="Tecla P">Alto contraste</button>
+        <button data-do="list">Ir a un slide</button>
+        <button data-do="mini">Ocultar vista</button>
+        <button data-do="connect">Conectar celulares</button>
+        <button data-do="reset">Reiniciar</button>
+      </div>
+      <div class="ask">
+        <input type="search" class="qsearch" placeholder="Buscar pregunta o tema: costo, IA, salida, Q07…" autocomplete="off" enterkeyhint="search" />
+        <div class="qres"></div>
+      </div>
+    </div>
+  </div>
   <nav class="hitos" aria-label="Salto rápido por hito">
     ${HITOS.map((h) => `<button type="button" data-hito="${h}">${h}</button>`).join('')}
   </nav>
@@ -37,23 +55,7 @@ root.innerHTML = `
       <ul class="notes"></ul>
     </section>
     <aside>
-      <div class="nextrow">
-        <div class="next"><small>Próximo clic</small><b></b><span></span><em class="handoff" hidden></em></div>
-        <button type="button" class="more" data-do="more" aria-expanded="false">Más</button>
-      </div>
-      <div class="ask">
-        <input type="search" class="qsearch" placeholder="Buscar pregunta o tema: costo, IA, salida, Q07…" autocomplete="off" enterkeyhint="search" />
-        <div class="qres"></div>
-      </div>
-      <div class="tools">
-        <button data-do="timer">Iniciar cronómetro</button>
-        <button data-do="blackout" title="Tecla B">Pausa pantalla</button>
-        <button data-do="projector" title="Tecla P">Alto contraste</button>
-        <button data-do="list">Ir a un slide</button>
-        <button data-do="mini">Ocultar vista</button>
-        <button data-do="connect">Conectar celulares</button>
-        <button data-do="reset">Reiniciar</button>
-      </div>
+      <div class="next"><small>Próximo clic</small><b></b><span></span><em class="handoff" hidden></em></div>
     </aside>
   </main>
   <nav class="list" hidden>
@@ -79,7 +81,7 @@ const list = $('.list');
 const modal = $('.modal');
 const pad = $('.pad');
 const frame = $<HTMLIFrameElement>('.pad iframe');
-const side = $('aside');
+const drawer = $('.drawer');
 let slideAt = Date.now();
 let lastSlide = -1;
 let lastNav = 0;
@@ -219,11 +221,13 @@ root.addEventListener('click', (e) => {
     if (idx >= 0) sync.set({ slide: idx, step: 0, blackout: false });
     return;
   }
+  if (t === drawer) return setMore(false);
   const goBtn = t.closest<HTMLElement>('[data-go]');
   if (goBtn) {
     const i = Number(goBtn.dataset.go);
     /* En preguntas se proyecta el slide completo, con todos sus pasos a la vista. */
     sync.set({ slide: i, step: SLIDES[i].steps.length, blackout: false });
+    setMore(false);
     return;
   }
   const qq = t.closest<HTMLElement>('.qhit .qq');
@@ -252,9 +256,9 @@ root.addEventListener('click', (e) => {
   else if (act === 'connect') void openConnect();
   else if (act === 'reset') {
     if (confirm('¿Volver a la portada y poner el cronómetro en cero en todas las pantallas?')) sync.reset();
-  } else if (act === 'list') list.hidden = !list.hidden;
+  } else if (act === 'list') { list.hidden = !list.hidden; setMore(false); }
   else if (act === 'mini') setPad(pad.hidden);
-  else if (act === 'more') setMore(!side.classList.contains('open'));
+  else if (act === 'more') setMore(drawer.hidden);
 });
 
 /* Gestos swipe en celular sobre el área de notas (solo si el gesto es claramente horizontal). */
@@ -317,7 +321,8 @@ function setPad(on: boolean) {
   localStorage.setItem('turnolab-pad', on ? '1' : '0');
 }
 function setMore(open: boolean) {
-  side.classList.toggle('open', open);
+  drawer.hidden = !open;
+  root.style.setProperty('--barh', `${$('.bar').getBoundingClientRect().bottom}px`);
   $('.more').setAttribute('aria-expanded', String(open));
   $('.more').textContent = open ? 'Menos' : 'Más';
 }
@@ -364,37 +369,38 @@ function setMore(open: boolean) {
   const norm = (x: string) => x.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const idx = new Map(SLIDES.map((sl, i) => [sl.id, i]));
   const tag = (i: number) => `${numero(i)} · ${SLIDES[i].label.replace(/^Anexo · /, '')}`;
-  const goBtn = (i: number) => `<button type="button" data-go="${i}" class="${SLIDES[i].anexo ? 'ax' : ''}">${tag(i)}</button>`;
+  const goBtn = (i: number, tags = false) =>
+    `<button type="button" data-go="${i}" class="${SLIDES[i].anexo ? 'ax' : ''}">${tag(i)}${tags && SLIDES[i].tags ? `<small>${SLIDES[i].tags!.slice(0, 6).join(' · ')}</small>` : ''}</button>`;
   const items = BANCO.map((x) => {
     const annex = SLIDES.map((sl, i) => (sl.qa?.includes(x.id) ? i : -1)).filter((i) => i >= 0);
     const main = x.slides.map((id) => idx.get(id) ?? -1).filter((i) => i >= 0);
     const targets = [...new Set([...annex, ...main])];
-    const hay = norm([x.id, x.cat, x.who, x.q, x.a, x.re, ...targets.map((i) => SLIDES[i].label)].join(' '));
+    const hay = norm([x.id, x.cat, x.who, x.q, x.a, x.re, ...targets.map((i) => `${SLIDES[i].label} ${(SLIDES[i].tags ?? []).join(' ')}`)].join(' '));
     return { x, targets, hay };
   });
-  const slideHits = SLIDES.map((sl, i) => ({ i, hay: norm(`${numero(i)} ${sl.label} ${sl.act} ${(sl.qa ?? []).join(' ')}`) }));
+  const slideHits = SLIDES.map((sl, i) => ({ i, hay: norm(`${numero(i)} ${sl.label} ${sl.act} ${(sl.qa ?? []).join(' ')} ${(sl.tags ?? []).join(' ')}`) }));
   const annexes = SLIDES.map((sl, i) => (sl.anexo ? i : -1)).filter((i) => i >= 0);
   const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const draw = () => {
     const terms = norm(input.value).split(/\s+/).filter(Boolean);
     if (!terms.length) {
-      out.innerHTML = `<p class="qlabel">Anexos</p><div class="qgo">${annexes.map(goBtn).join('')}</div>`;
+      out.innerHTML = `<p class="qlabel">Anexos</p><div class="qgo">${annexes.map((i) => goBtn(i, true)).join('')}</div>`;
       return;
     }
     /* Gana quien coincide con más palabras: tolera preguntas dichas a medias. */
     const score = (hay: string) => terms.filter((t) => hay.includes(t)).length;
     const best = Math.max(0, ...items.map((it) => score(it.hay)), ...slideHits.map((h) => score(h.hay)));
     const qs = best ? items.filter((it) => score(it.hay) === best).slice(0, 12) : [];
-    const ss = best ? slideHits.filter((h) => score(h.hay) === best).slice(0, 6) : [];
+    const ss = best ? slideHits.filter((h) => score(h.hay) === best).sort((a, b) => Number(!!SLIDES[b.i].anexo) - Number(!!SLIDES[a.i].anexo)).slice(0, 6) : [];
     out.innerHTML =
-      (ss.length ? `<p class="qlabel">Slides</p><div class="qgo">${ss.map((h) => goBtn(h.i)).join('')}</div>` : '') +
+      (ss.length ? `<p class="qlabel">Slides y anexos</p><div class="qgo">${ss.map((h) => goBtn(h.i, true)).join('')}</div>` : '') +
       (qs.length ? `<p class="qlabel">Preguntas</p>` : '') +
       qs
         .map(
           ({ x, targets }) => `<div class="qhit${qs.length === 1 ? ' open' : ''}">
             <button type="button" class="qq"><small>${x.id} · ${x.cat} · responde ${x.who}${x.prof ? ' · <em>profesor</em>' : ''}</small>${esc(x.q)}</button>
             <div class="qa"><p>${esc(x.a)}</p>${x.re ? `<p class="re"><b>Si repreguntan:</b> ${esc(x.re)}</p>` : ''}</div>
-            <div class="qgo">${targets.map(goBtn).join('')}</div>
+            <div class="qgo">${targets.map((i) => goBtn(i)).join('')}</div>
           </div>`,
         )
         .join('') +
@@ -407,7 +413,7 @@ function setMore(open: boolean) {
 render();
 setInterval(tick, 500);
 setPad(localStorage.getItem('turnolab-pad') !== '0');
-setMore(matchMedia('(min-width: 1100px)').matches);
+setMore(false);
 addEventListener('resize', () => followNote(false, sync.get().step));
 
 /* Que el celular no se apague mientras se presenta. */
