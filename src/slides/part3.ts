@@ -19,10 +19,10 @@ const gateScene = (k: number): SceneSpec => {
 };
 
 const RULES = [
-  ['R1', '¿Hay CSV <code>FINAL</code> del día, sin cuarentena?', 'Sí: cargado el 10/12 a las 18:00'],
-  ['R2', '¿El código figura en el CSV?', 'Sí: fila T-0512'],
-  ['R3', '¿Coincide el legajo?', 'Sí: L-1001'],
-  ['R4', '¿Otro legajo ocupa equipo y horario?', 'No: OSC-2 libre el 11/12 a las 10:00'],
+  ['R1', '¿Llegó la planilla del día, completa?', 'Sí: cargada el 10/12 a las 18:00'],
+  ['R2', '¿El turno figura en la planilla?', 'Sí: turno T-0512'],
+  ['R3', '¿Es de ese estudiante?', 'Sí: legajo L-1001'],
+  ['R4', '¿Alguien más ocupa ese equipo y horario?', 'No: OSC-2 libre el 11/12 a las 10:00'],
 ];
 
 const DECISIONS = [
@@ -54,7 +54,7 @@ export const part3: Slide[] = [
         ${kick('H09', 'Cuando nos equivocamos')}
         ${title('Dos pedidos.<br>Un mismo turno.')}
         <p class="lead sm" data-s="0">Una confirmación falsa le hace perder al estudiante la franja que eligió.</p>
-        <p class="note" data-s="1"><b>Turno libre.</b> Se confirma solo si ningún otro legajo ocupa ese equipo y horario.</p>
+        <p class="note" data-s="1"><b>Turno libre.</b> Se confirma solo si nadie más ocupa ese equipo en ese horario.</p>
         <ol class="proto" data-s="2" data-a="list">
           <li>Conserva el turno quien ya lo tenía.</li>
           <li>El pedido afectado pasa primero en la cola.</li>
@@ -114,7 +114,7 @@ export const part3: Slide[] = [
       <div class="narrow wide">
         ${kick('H10', 'Qué decide el sistema solo')}
         ${title('Un dato faltante<br>no es un «no».')}
-        <p class="case" data-s="0"><code>R-0519</code> El Laboratorio 2 no cargó el CSV del día. <b class="t-amber">R1: no.</b><br>Sigue ${chip('RECIBIDA')}</p>
+        <p class="case" data-s="0"><code>R-0519</code> El Laboratorio 2 no cargó la planilla del día. <b class="t-amber">R1: no.</b><br>Sigue ${chip('RECIBIDA')}</p>
         <p class="bubble" data-s="0">«Recibimos tu pedido. La planilla del laboratorio es del 09/12 a las 18:00; te confirmamos cuando se actualice.»</p>
         <div class="errs" data-s="1" data-a="list">
           <div><small class="t-red">Confirmar de más</small>El estudiante pierde la franja. El técnico dedica 15 min.</div>

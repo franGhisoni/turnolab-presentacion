@@ -25,22 +25,22 @@ export const part2: Slide[] = [
     ],
     html: `
       ${kick('H04', 'Dónde corre')}
-      ${title('Un núcleo.<br>Dos madureces.')}
+      ${title('Crece con ustedes.<br>Sin versión a medida.')}
       <table class="vs" data-s="0">
-        <thead><tr><th></th><th>Hoy · FU35-0123</th><th>Perfil B · madurez alta ${tag('HIPÓTESIS')}</th></tr></thead>
+        <thead><tr><th></th><th>Hoy · FU35-0123</th><th>Cuando maduren ${tag('HIPÓTESIS')}</th></tr></thead>
         <tbody>
-          <tr><td>Integración</td><td>CSV validado, todo o nada</td><td>API autorizada; el CSV queda de respaldo</td></tr>
-          <tr><td>Identidad</td><td>Enlace de un solo uso al correo</td><td>Federada, OIDC o SAML</td></tr>
+          <tr><td>Turnos</td><td>La planilla del técnico, validada</td><td>Conexión directa; la planilla queda de respaldo</td></tr>
+          <tr><td>Acceso</td><td>Un enlace a su correo institucional</td><td>El login único de la universidad</td></tr>
           <tr><td>Conectividad</td><td>Variable</td><td>Estable</td></tr>
-          <tr><td>Carga</td><td>40 concurrentes</td><td>240 concurrentes</td></tr>
+          <tr><td>A la vez</td><td>40 personas</td><td>240 personas</td></tr>
         </tbody>
       </table>
-      <p class="note core" data-s="1"><b>Mismo código.</b> Si maduran, cambian por configuración el conector, la identidad y los plazos. Sin versión a medida.</p>
-      <p class="note core" data-s="2"><b>Pool.</b> App y base compartidas, <code>org_id</code> en cada fila con Row-Level Security. El tenant sale de la identidad verificada, nunca del navegador.</p>
+      <p class="note core" data-s="1"><b>Mismo producto.</b> Si maduran, se cambia la configuración, no se reprograma. No pagan una versión a medida.</p>
+      <p class="note core" data-s="2"><b>Sus datos, aislados.</b> La plataforma es compartida, pero cada dato lleva su institución y la base filtra por eso (Row-Level Security).</p>
       <p class="note core" data-s="3"><b>En cada versión,</b> una prueba de acceso cruzado: sus estudiantes nunca ven datos de otra institución.</p>
       <div class="pinlabel layer" data-s="1" ${pin([7.9, 2.75, 0])}>Portal web</div>
-      <div class="pinlabel layer" data-s="1" ${pin([7.9, 0.65, 0])}>Solicitudes · importador</div>
-      <div class="pinlabel layer" data-s="1" ${pin([7.9, -1.45, 0])}>Postgres<span data-s="2"> + RLS</span></div>`,
+      <div class="pinlabel layer" data-s="1" ${pin([7.9, 0.65, 0])}>Pedidos y planilla</div>
+      <div class="pinlabel layer" data-s="1" ${pin([7.9, -1.45, 0])}>Base de datos<span data-s="2"><br>aislada por institución</span></div>`,
     scene: (k) => ({ f: 'layers', k, cam: [1.2, 4.6, 14.6], look: [2.3, 0.1, 0] }),
   },
 
@@ -65,18 +65,18 @@ export const part2: Slide[] = [
       <div class="narrow wide">
         ${kick('H04', 'Cuánto cuesta')}
         ${title('La misma demanda.<br>Dos facturas.')}
-        <p class="formula" data-s="0">RPS = concurrentes × 0,15<br>réplicas = ⌈RPS ÷ 18⌉<br>costo = base + réplicas × precio + horas × USD 25</p>
-        <p class="keys" data-s="0"><span class="k-g">G · PaaS gestionado</span><span class="k-m">M · VMs propias</span>${tag('DATO DIDÁCTICO')}</p>
-        <p class="note" data-s="2"><b>G entra</b> con 110 de margen. <b class="t-red">M se pasa por 200.</b><br>En M, el 65 % del costo es operación humana.</p>
-        <p class="note" data-s="3" data-at="4:gone"><b>Lo que la factura no muestra:</b> las horas de su técnico por la doble carga. Y USD 750 por mes solo se sostienen compartiendo la plataforma con otra institución.</p>
+        <p class="formula" data-s="0">Hoy: 40 personas a la vez → 1 servidor<br>Si crecen: 240 a la vez → 2 servidores<br>Costo = servicio + servidores + horas de gente</p>
+        <p class="keys" data-s="0"><span class="k-g">G · Nube</span><span class="k-m">M · Propios</span>${tag('DATO DIDÁCTICO')}</p>
+        <p class="note" data-s="2"><b>La nube gestionada entra</b> con USD 110 de margen. <b class="t-red">Servidores propios se pasan por 200.</b><br>Y ahí el 65 % del costo es gente operando.</p>
+        <p class="note" data-s="3" data-at="4:gone"><b>Lo que la factura no muestra:</b> las horas de su técnico. Y siendo nuestro primer cliente, USD 750 por mes se sostienen cuando se sume una segunda institución.</p>
       </div>
       ${BARS.map((b, i) => `
         <div class="pinlabel val" data-s="1" ${pin([b.x, BAR_BASE + barH(b.v) + 0.5, 0])}>${count(b.v, { pre: 'USD ' })}</div>
         <div class="pinlabel base ${i % 2 ? 'k-m' : 'k-g'}" data-s="0" ${pin([b.x, BAR_BASE - 0.4, 0])}>${i % 2 ? 'M' : 'G'}</div>`).join('')}
-      <div class="pinlabel group" data-s="0" ${pin([3.15, BAR_BASE - 0.85, 0])}>Perfil A · 6 RPS · 1 réplica</div>
-      <div class="pinlabel group" data-s="0" ${pin([6.55, BAR_BASE - 0.85, 0])}>Perfil B · 36 RPS · 2 réplicas</div>
+      <div class="pinlabel group" data-s="0" ${pin([3.15, BAR_BASE - 0.85, 0])}>Hoy · 1 servidor</div>
+      <div class="pinlabel group" data-s="0" ${pin([6.55, BAR_BASE - 0.85, 0])}>Si crecen · 2 servidores</div>
       <div class="pinlabel budget" data-s="2" ${pin([6.55, BAR_BASE + barH(950), 0])}><span>Presupuesto · USD 950</span></div>
-      ${decision(4, 'D-004', 'PaaS gestionado en nube pública, pool con RLS por <code>org_id</code> y conectores por madurez.', 'Servidores propios (30 h por mes, fuera de presupuesto) e instalación en el campus.', 'la demanda pasa de 400 concurrentes o no aparece otra institución.')}`,
+      ${decision(4, 'D-004', 'Nube gestionada, plataforma compartida con sus datos aislados, y conexión según su madurez.', 'Servidores propios (30 h por mes, fuera de presupuesto) e instalación en el campus.', 'la demanda pasa de 400 concurrentes o no aparece otra institución.')}`,
     scene: (k) => ({ f: 'bars', k: Math.min(k, 2), cam: [0.9, 0.4, 15], look: [2.1, -0.3, 0] }),
   },
 
@@ -99,12 +99,12 @@ export const part2: Slide[] = [
     html: `
       <div class="narrow wide">
         ${kick('H05', 'Qué pasa en el pico')}
-        ${title('Pico académico.<br>Se cae un nodo.')}
+        ${title('Semana de parciales.<br>Se cae un servidor.')}
         <table class="cap">
           <thead data-s="0"><tr><th></th><th>Capacidad</th><th>Demanda</th><th>Margen</th></tr></thead>
           <tbody>
             <tr data-s="0"><td>Normal</td><td>20 CPU · 96 GiB</td><td>17 · 70</td><td class="t-green">+3 · +26</td></tr>
-            <tr data-s="1"><td>Sin un nodo</td><td>10 · 48</td><td>17 · 70</td><td class="t-red">−7 · −22</td></tr>
+            <tr data-s="1"><td>Sin un servidor</td><td>10 · 48</td><td>17 · 70</td><td class="t-red">−7 · −22</td></tr>
             <tr data-s="2"><td>Modo esencial</td><td>10 · 48</td><td>9 · 32</td><td class="t-green">+1 · +16</td></tr>
           </tbody>
         </table>
@@ -112,10 +112,10 @@ export const part2: Slide[] = [
           <div><small class="t-green">Sigue</small>Registrar la solicitud · consultar el estado · confirmar o rechazar</div>
           <div><small class="t-red">Se suspende</small>Reportes · exportaciones · importación del CSV (en cola) · recordatorios</div>
         </div>
-        <p class="note" data-s="3"><b>¿Un tercer nodo?</b> <s>USD 190</s> supera los 150 de presupuesto, y no cubre la falla común: la base, el almacenamiento o la red de la región.</p>
+        <p class="note" data-s="3"><b>¿Un tercer servidor?</b> <s>USD 190</s> supera los 150 de presupuesto, y no cubre lo que se cae junto: la base, el almacenamiento o la red.</p>
       </div>
-      <div class="pinlabel node" data-s="0" ${pin([3.6, 2.2, 0])}>Nodo 1 · 10 CPU · 48 GiB</div>
-      <div class="pinlabel node" data-s="0" data-at="1:dead" ${pin([6.9, 2.2, 0])}>Nodo 2</div>`,
+      <div class="pinlabel node" data-s="0" ${pin([3.6, 2.2, 0])}>Servidor 1 · 10 CPU · 48 GiB</div>
+      <div class="pinlabel node" data-s="0" data-at="1:dead" ${pin([6.9, 2.2, 0])}>Servidor 2</div>`,
     scene: (k) => ({ f: 'nodes', k: Math.min(k, 2), cam: [2.2, 0.6, 12.4], look: [3.4, -0.1, 0] }),
   },
 
@@ -139,18 +139,18 @@ export const part2: Slide[] = [
       ${kick('H05', 'Qué pueden perder')}
       ${title('¿Cuánto pueden perder?<br>¿Cuánto tardamos en volver?')}
       <div class="tl" style="--u: 15px">
-        <h3 data-s="0">RPO <small>objetivo: 10 min de datos</small></h3>
+        <h3 data-s="0">Datos que pueden perder <small>RPO · objetivo: 10 min</small></h3>
         <div class="track" data-s="0"><i class="goal" style="--at: 10"></i>
           <span class="seg bad" data-a="grow" data-s="0" style="--w: 25">último punto a 25 min</span></div>
         <div class="track" data-s="1"><i class="goal" style="--at: 10"></i>
           <span class="seg ok" data-a="grow" data-s="1" style="--w: 5"></span><em>≤ 5 min con restauración a un punto en el tiempo, más un backup diario en otra cuenta ${tag('S-15')}</em></div>
-        <h3 data-s="0">RTO <small>objetivo: 40 min para volver</small></h3>
+        <h3 data-s="0">Tiempo para volver <small>RTO · objetivo: 40 min</small></h3>
         <div class="track" data-s="0"><i class="goal" style="--at: 40"></i>
           <span class="seg bad" data-a="grow" data-s="0" style="--w: 6">6 det.</span><span class="seg bad" data-a="grow" data-s="0" style="--w: 22">22 restaurar</span><span class="seg bad" data-a="grow" data-s="0" style="--w: 15">15 validar</span><em class="t-red">= 43 min</em></div>
         <div class="track" data-s="2"><i class="goal" style="--at: 40"></i>
           <span class="seg ok" data-a="grow" data-s="2" style="--w: 3">3</span><span class="seg ok" data-a="grow" data-s="2" style="--w: 18">18 restaurar</span><span class="seg ok" data-a="grow" data-s="2" style="--w: 15">15 validar</span><em class="t-green">= 36 min, estimado y no medido</em></div>
       </div>
-      ${decision(3, 'D-005', 'Degradar a modo esencial (USD 65) y recuperar con PITR y backup en otra cuenta (hasta USD 85).', 'Un tercer nodo, y usar la réplica como backup.', 'la Secretaría necesita reportes durante el pico o el proveedor no demuestra PITR ni zonas.')}`,
+      ${decision(3, 'D-005', 'Modo esencial en el pico (USD 65) y recuperación a un punto en el tiempo, con copia en otra cuenta (hasta USD 85).', 'Un tercer servidor, y usar la copia en vivo como respaldo.', 'la Secretaría necesita reportes durante el pico o el proveedor no demuestra la recuperación.')}`,
     scene: (k) => ({ f: 'wave', cam: [0.3, 1.1, 13.6], look: [1.2, 0, 0], cr: { p: [7.6, 2.0, 0], s: 1.05, c: (['red', 'amber', 'green', 'green'] as const)[k] } }),
   },
 
@@ -172,19 +172,19 @@ export const part2: Slide[] = [
     ],
     html: `
       ${kick('H06', 'Un solo número para el directorio')}
-      ${title('El mismo número.<br>Dos denominadores.')}
+      ${title('Un número para el directorio.<br>Hoy tienen dos.')}
       <div class="fracs">
         <div class="frac" data-s="0" data-at="1:mute"><b>turnos repuestos</b><i></i><span>turnos interrumpidos <em>con solicitud</em></span><small>Secretaría Académica</small></div>
         <div class="frac" data-s="1"><b>turnos repuestos</b><i></i><span>turnos <em>asignados</em></span><small>Jefatura de laboratorios</small></div>
         <p class="note" data-s="1">Dos porcentajes, los dos «correctos».<br>Y ninguno cuenta a quien abandonó sin pedir.</p>
       </div>
       <div class="kpis" data-s="2" data-a="list">
-        <div><small>K1 · mensual · jefatura</small><code>tasa_de_interrupciones_repuestas</code></div>
-        <div><small>diario · técnico</small><code>cargas CSV aplicadas ÷ esperadas</code></div>
-        <div><small>semanal · técnico</small><code>EN_REVISIÓN con más de N días ÷ abiertas</code></div>
+        <div><small>K1 · mensual · jefatura</small><b>Interrupciones repuestas</b></div>
+        <div><small>diario · técnico</small><b>Planillas cargadas a tiempo</b></div>
+        <div><small>semanal · técnico</small><b>Pedidos trabados en revisión</b></div>
       </div>
-      <p class="note late" data-s="3" data-at="4:gone"><b>No llegó el CSV del técnico.</b> La alerta se bloquea y se muestra la frescura: <q>turnos según planilla al 09/12 18:00</q>.</p>
-      ${decision(4, 'D-006', 'Una definición única y versionada de K1, con su grano y su denominador. Sin dato fresco, la alerta se bloquea.', 'Publicar un porcentaje con la fuente atrasada.', 'la Secretaría no acepta la definición única (S-20).')}`,
+      <p class="note late" data-s="3" data-at="4:gone"><b>No llegó la planilla del técnico.</b> No hay alerta y se muestra de cuándo es el dato: <q>turnos según planilla al 09/12 18:00</q>.</p>
+      ${decision(4, 'D-006', 'Una sola definición del indicador, escrita y versionada. Sin dato fresco, no hay alerta.', 'Publicar un porcentaje con la fuente atrasada.', 'la Secretaría no acepta la definición única (S-20).')}`,
     scene: (k) => ({ f: 'rings', k: [0, 1, 3, 2, 3][k], cam: [-1.2, 0.9, 14.4], look: [0.3, 0.5, 0], pr: { p: [5.6, 0, 0], s: 1.15 } }),
   },
 
@@ -208,7 +208,7 @@ export const part2: Slide[] = [
     html: `
       ${kick('H07', 'El costo de tener el dato a tiempo')}
       ${title('¿Cuánto cuesta que el dato<br>llegue a tiempo?')}
-      ${['Planilla', 'CSV + fila <code>FIN</code>', 'Staging', 'Validación<br>todo o nada', 'Curado'].map((n, i) =>
+      ${['Planilla', 'Exportación<br>con control', 'Recepción', 'Validación<br>todo o nada', 'Listo para usar'].map((n, i) =>
         `<div class="pinlabel station" data-s="0" ${pin([PIPE_X[i], PIPE_Y - 0.75, 0])}>${n}</div>`).join('')}
       <div class="pinlabel station bad" data-s="2" ${pin([PIPE_X[3] + 1.1, -1.25, 0])}>Cuarentena</div>
       <div class="flow-notes">
@@ -216,12 +216,12 @@ export const part2: Slide[] = [
           <div>${count(3)}<small>laboratorios</small></div>
           <div>${count(2000)}<small>filas por planilla</small></div>
           <div>${count(45)}<small>solicitudes por día en pico</small></div>
-          <p><b>No es Big Data.</b> Postgres y un lote diario. ${tag('SUPUESTO S-23')}</p>
+          <p><b>No es Big Data,</b> y no se lo cobramos como si lo fuera. ${tag('SUPUESTO S-23')}</p>
         </div>
-        <p class="note" data-s="2"><b>CSV duplicado o parcial:</b> el manifiesto no coincide y va a cuarentena. Reprocesar es idempotente.</p>
+        <p class="note" data-s="2"><b>Planilla duplicada o cortada:</b> el control no cierra y queda en cuarentena. Volver a cargarla no rompe nada.</p>
         <p class="note" data-s="3" data-at="4:gone"><b>El costo es humano:</b> unos 110 min por mes por laboratorio. Si no les cierra: TurnoLab Esencial, formulario y planilla con fórmulas, sin plataforma.</p>
       </div>
-      ${decision(4, 'D-007', 'Lote diario con manifiesto. El técnico asigna en un solo lugar: la planilla.', 'Frescura de minutos y arquitectura distribuida: su volumen no lo pide.', 'ustedes necesitan actualización inmediata.')}`,
+      ${decision(4, 'D-007', 'Una carga diaria con control. Su técnico sigue asignando en un solo lugar: la planilla.', 'Frescura de minutos y arquitectura distribuida: su volumen no lo pide.', 'ustedes necesitan actualización inmediata.')}`,
     scene: (k) => ({ f: 'pipe', k, cam: [3.4, 0.45, 13], look: [3.6, 0.45, 0] }),
   },
 
@@ -244,20 +244,20 @@ export const part2: Slide[] = [
     html: `
       <div class="narrow wide">
         ${kick('H08', 'Qué número les vamos a mostrar')}
-        ${title('K1 no es un número.<br>Es un rango.')}
-        <p class="lead sm" data-s="0">120 turnos interrumpidos en un mes, según por dónde llegó el pedido. ${tag('FICTICIO')}</p>
+        ${title('No les vamos a dar un número.<br>Les damos un rango.')}
+        <p class="lead sm" data-s="0">Un mes con 120 turnos interrumpidos, según por dónde pidió el estudiante. ${tag('FICTICIO')}</p>
         <div class="cover2" data-s="1" data-a="list">
-          <div><small>Asistida · con solicitud</small>${count(60, { suf: ' %' })}</div>
-          <div><small>Portal · con solicitud</small>${count(90, { suf: ' %' })}</div>
+          <div><small>Correo y mostrador · con pedido</small>${count(60, { suf: ' %' })}</div>
+          <div><small>Portal · con pedido</small>${count(90, { suf: ' %' })}</div>
         </div>
         <div class="ranges" data-s="2" data-a="list">
-          <div><small>Asistida</small><span class="rtrack"><i style="--a: 36; --b: 76"></i></span><b>36 – 76 %</b></div>
+          <div><small>Correo y mostrador</small><span class="rtrack"><i style="--a: 36; --b: 76"></i></span><b>36 – 76 %</b></div>
           <div><small>Portal</small><span class="rtrack"><i style="--a: 64.3; --b: 74.3"></i></span><b>64,3 – 74,3 %</b></div>
           <div class="tot"><small>Total</small><span class="rtrack"><i style="--a: 52.5; --b: 75"></i></span><b>52,5 – 75 %</b></div>
         </div>
-        <p class="note" data-s="3">Se publica el rango, ${chip('PRELIMINAR')} y sin alerta: una vía tiene cobertura menor al 80 %.<br>Y 97 envíos no son 93 turnos: cuatro eran reenvíos.</p>
+        <p class="note" data-s="3">Se muestra el rango, ${chip('PRELIMINAR')} y sin alerta: una vía registra menos del 80 %.<br>Y 97 envíos no son 93 turnos: cuatro eran reenvíos.</p>
       </div>
-      <div class="pinlabel side" data-s="0" ${pin([7.55, 1.8, 0])}><b>50</b>vía asistida</div>
+      <div class="pinlabel side" data-s="0" ${pin([7.55, 1.8, 0])}><b>50</b>correo y mostrador</div>
       <div class="pinlabel side" data-s="0" ${pin([7.55, -1.55, 0])}><b>70</b>portal</div>
       <div class="pinlabel legend" data-s="2" ${pin([5.0, -3.55, 0])}><span class="t-green">repuesto verificado</span><span class="t-amber">pidió, sin reponer</span><span class="t-violet">desenlace desconocido</span></div>`,
     scene: (k) => ({ f: 'matrix', k: Math.min(k, 2), cam: [1.5, 0.1, 13.6], look: [2.6, -0.2, 0] }),
@@ -296,9 +296,9 @@ export const part2: Slide[] = [
       <p class="plot-cap" data-s="0">Días hasta la práctica repuesta · 8 casos ${tag('FICTICIO')}</p>
       <div class="twocol">
         <p class="note" data-s="2"><b>1 de 9 intentos se volvió a interrumpir.</b> Pasa a ${chip('EN_REVISIÓN')} y la jefatura cambia la condición: otra franja, conexión del campus o instancia presencial.</p>
-        <p class="note" data-s="3"><b>Un caso no prueba una causa.</b> El técnico revisa hasta 10 turnos sin respuesta: 100 min por mes. Reglas de asociación, recién con 30 segundos cortes.</p>
+        <p class="note" data-s="3"><b>Un caso no prueba una causa.</b> El técnico revisa hasta 10 turnos sin respuesta: 100 min por mes. Minería de datos, recién con 30 segundos cortes.</p>
       </div>
-      ${decision(4, 'D-008', 'Mantener la vía asistida, publicar K1 como rango con cobertura por vía y derivar el segundo corte a la jefatura.', 'Cerrar la atención por correo y mostrador, un data warehouse y la minería de asociación.', 'ambas vías superan el 90 % de cobertura en dos cortes.')}`,
+      ${decision(4, 'D-008', 'Mantener la atención por correo y mostrador, mostrar el indicador como rango y derivar el segundo corte a la jefatura.', 'Cerrar la atención por correo y mostrador, un data warehouse y la minería de asociación.', 'ambas vías superan el 90 % de cobertura en dos cortes.')}`,
     scene: (k) => ({ f: 'wave', cam: [-0.4, 1.3, 13.2], look: [0.8, 0, 0], cr: { p: [7.3, 1.9, 0], s: 0.9, c: k >= 2 ? 'violet' : 'cyan', dark: k >= 2 } }),
   },
 ];

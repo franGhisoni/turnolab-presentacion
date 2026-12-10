@@ -25,8 +25,8 @@ export const part1: Slide[] = [
       <div class="cover">
         <div class="kicker" data-s="0"><b>Propuesta</b><span>Para el Rectorado y la Secretaría Académica de FU35-0123</span></div>
         <h1 class="title mega" data-s="0" data-a="words">Turno<em>Lab</em></h1>
-        <p class="lead" data-s="0">Un solo estado para cada turno<br>de laboratorio remoto.</p>
-        <p class="cover-sub" data-s="1" data-a="words">Once decisiones. Cada una, con lo que no les vamos a vender.</p>
+        <p class="lead" data-s="0">Que ninguna práctica de laboratorio remoto<br>se pierda sin que nadie lo sepa.</p>
+        <p class="cover-sub" data-s="1" data-a="words">Una propuesta para nuestro primer cliente.</p>
       </div>`,
     /* Portada: vidrio sobre haces de luz. El cristal del turno aparece recién en el clic. */
     scene: (k) => ({
@@ -40,26 +40,26 @@ export const part1: Slide[] = [
   {
     id: 'mundo',
     act: 'Apertura',
-    label: '2035: el contexto, y por qué ustedes',
+    label: 'Por qué empezamos por ustedes',
     dur: 35,
-    steps: ['Se agrupan por tipo', 'No es un mercado', 'Elegimos la suya: FU35-0123'],
+    steps: ['Siete tipos de institución', 'Escenario, no proyección', 'Ustedes son los primeros'],
     notes: [
-      'El contexto, 2035: 700 organizaciones educativas y ninguna es dueña de todo. No hay un LMS global ni una base central que resuelva esto desde afuera.',
+      'Por qué empezamos por ustedes. En 2035 hay 700 instituciones educativas y ninguna es dueña de todo: no hay un sistema central que les resuelva esto desde afuera.',
       'Son siete tipos: universidades, institutos, empleadores, proveedores EdTech, organismos públicos, centros de I+D y organizaciones comunitarias.',
-      'Y lo decimos de entrada para no venderles humo: son escenarios sintéticos de la cátedra. No son 700 clientes ni un tamaño de mercado.',
-      'De esas 700 elegimos trabajar con una sola: la suya, FU35-0123.',
+      'Lo aclaramos de entrada: es un escenario sintético de la cátedra, no una proyección de ventas. Lo usamos para elegir a quién servir primero.',
+      'Y elegimos a FU35-0123: ustedes son nuestro primer cliente.',
     ],
     html: `
-      <div class="kicker" data-s="0"><b>2035</b><span>El contexto</span></div>
-      ${title('700 organizaciones.<br>Ninguna es dueña de todo.')}
-      <p class="lead w-m" data-s="0">Sin LMS global ni base central. En su universidad pasa lo mismo: cada turno vive en un correo y en una planilla.</p>
+      <div class="kicker" data-s="0"><b>2035</b><span>Por qué ustedes</span></div>
+      ${title('700 instituciones.<br>Empezamos por ustedes.')}
+      <p class="lead w-m" data-s="0">Nadie es dueño de todo: no hay un sistema central que les resuelva esto desde afuera. Por eso venimos a su universidad.</p>
       ${TYPES.map((t, i) => {
         const c = typeCenter(i);
         return `<div class="pinlabel" data-s="1" data-at="3:gone" ${pin([c[0], c[1] + 0.12 * Math.sqrt(t.n) + 0.25, c[2]])}><b>${t.n}</b>${t.name}</div>`;
       }).join('')}
-      <p class="callout" data-s="2" data-at="3:soft">${tag('ADVERTENCIA')}No les mostramos un mercado.<br>Son 700 escenarios sintéticos.</p>
+      <p class="callout" data-s="2" data-at="3:soft">${tag('ESCENARIO SINTÉTICO')}No es una proyección de ventas.<br>Es el mapa donde elegimos a quién servir.</p>
       <div class="pinlabel hot" data-s="3" ${pin([a[0], a[1] + 0.45, a[2]])}>FU35-0123</div>
-      <p class="pick" data-s="3" data-a="words">Elegimos la suya.</p>`,
+      <p class="pick" data-s="3" data-a="words">Nuestro primer cliente.</p>`,
     scene: (k) =>
       k < 3
         ? { f: 'cloud', k, cam: [0.6, 0.2, 14.5], look: [1.6, 0, 0] }
@@ -81,20 +81,20 @@ export const part1: Slide[] = [
     ],
     html: `
       <div class="kicker" data-s="0"><b>FU35-0123</b><span>Su universidad</span></div>
-      ${title('Lo que sabemos de ustedes.<br>Lo que vamos a validar.')}
+      ${title('Lo que vimos en su universidad.<br>Lo que vamos a validar.')}
       <div class="facts" data-s="0" data-a="list">
-        <div><small>org_tipo</small><b>Universidad · mediana</b><i>Costa Ficticia</i></div>
-        <div><small>necesidad_educativa</small><b>laboratorios_remotos</b></div>
-        <div data-at="1:hot"><small>conectividad</small><b>banda_ancha_variable</b></div>
-        <div data-at="1:hot"><small>restriccion_presupuesto</small><b>alta</b></div>
-        <div><small>sistema_existente</small><b>correo_hoja_calculo</b></div>
-        <div><small>madurez · criticidad</small><b>baja · alta</b></div>
+        <div><small>Institución</small><b>Universidad mediana</b><i>Costa Ficticia</i></div>
+        <div><small>Necesidad</small><b>Laboratorios remotos</b></div>
+        <div data-at="1:hot"><small>Conectividad de sus estudiantes</small><b>Variable</b></div>
+        <div data-at="1:hot"><small>Presupuesto</small><b>Ajustado</b></div>
+        <div><small>Cómo lo gestionan hoy</small><b>Correo y planilla</b></div>
+        <div><small>Madurez digital · criticidad</small><b>Baja · alta</b></div>
       </div>
-      <p class="facts-tag" data-s="0">${tag('DATO CSV')} seis atributos sintéticos. Nada más.</p>
+      <p class="facts-tag" data-s="0">${tag('DATO CSV')} lo que sabemos por el dato. Nada más.</p>
       <p class="note hot-note" data-s="1">Dos restricciones que respetamos en toda la propuesta.</p>
       <div class="assume" data-s="2" data-a="list">
-        <div>${tag('SUPUESTO S-01')}Ya ofrece prácticas en laboratorios remotos.</div>
-        <div>${tag('SUPUESTO S-02')}Un técnico recibe pedidos por correo y asigna turnos en una planilla.</div>
+        <div>${tag('SUPUESTO S-01')}Ya ofrecen prácticas en laboratorios remotos.</div>
+        <div>${tag('SUPUESTO S-02')}Un técnico recibe los pedidos por correo y asigna turnos en una planilla.</div>
         <div>${tag('SUPUESTO S-03')}Cada cambio de un turno queda en un hilo de correo distinto.</div>
       </div>`,
     scene: (k) => ({ f: 'anchor', cam: [1.2 + k * 0.3, 0.1, 13.2], look: [2.2, 0, 0] }),
@@ -141,30 +141,30 @@ export const part1: Slide[] = [
     dur: 55,
     steps: ['B se posterga', 'La hipótesis', 'El alcance y lo que no hace'],
     notes: [
-      'Cuando miramos su operación vimos dos problemas. A: nadie sabe con certeza en qué estado está cada turno. B: la sesión remota se corta.',
-      'Les proponemos atacar A, porque es un problema de información: se puede comprobar barato y entra en su presupuesto. B depende de infraestructura de red que hoy no conocemos, y no les vamos a vender algo que no podemos medir.',
+      'Cuando miramos su operación, lo que duele no es solo que se corte la red. Es que después nadie sabe qué pasó con ese turno.',
+      'Lo que resolvemos es el estado de cada turno: se puede medir y probar barato, y entra en su presupuesto. Que la sesión no se corte depende de la red de cada estudiante, y no se lo vamos a prometer.',
       'La hipótesis que queremos probar con ustedes: si una sesión se corta, hoy no queda un registro único que diga si la práctica se hizo ni cuándo se repone.',
-      'El alcance es chico a propósito: un registro con un único estado por turno. No controla la sesión, no asigna turnos solo y no exige integrarse en tiempo real con sus sistemas.',
+      'TurnoLab es chico a propósito: un registro con un único estado por turno. No controla la sesión, no reemplaza a su técnico y no les pide cambiar sus sistemas.',
     ],
     html: `
       ${kick('H01', 'El problema')}
-      ${title('Vimos dos problemas.<br>Atacamos el que se puede probar.')}
+      ${title('Lo que les duele no es la red.<br>Es no saber qué pasó.')}
       <div class="ab" data-s="0" data-a="list">
         <article data-at="1:pick">
-          <small>Candidato A</small><h3>El estado de los turnos</h3>
+          <small>Lo que resolvemos</small><h3>El estado de cada turno</h3>
           <p>Correo y planilla no dan un estado único: turnos perdidos, duplicados y prácticas sin reponer.</p>
-          <footer>Problema de información</footer>
+          <footer>Se mide y se prueba barato</footer>
         </article>
         <article data-at="1:drop">
-          <small>Candidato B</small><h3>La continuidad de la sesión</h3>
-          <p>La práctica se corta por la red del estudiante.</p>
-          <footer>Problema de infraestructura<em data-s="1"> · se posterga</em></footer>
+          <small>Lo que no les prometemos</small><h3>Que la sesión no se corte</h3>
+          <p>Depende de la red de cada estudiante. No es algo que podamos arreglar desde afuera.</p>
+          <footer>Infraestructura<em data-s="1"> · fuera de la propuesta</em></footer>
         </article>
       </div>
       <blockquote class="hyp" data-s="2">${tag('HIPÓTESIS')}Si una sesión se corta, no queda un registro único que diga si la práctica se hizo ni cuándo se repone.</blockquote>
       <div class="scope" data-s="3" data-a="list">
-        <b>Un registro liviano. Un único estado por turno.</b>
-        <span>No controla la sesión</span><span>No asigna turnos solo</span><span>No se integra en tiempo real</span>
+        <b>TurnoLab: un registro liviano. Un único estado por turno.</b>
+        <span>No controla la sesión</span><span>No reemplaza a su técnico</span><span>No les pide cambiar sistemas</span>
       </div>`,
     scene: (k) => ({ f: 'fork', k: Math.min(k, 1), cam: [0.4, 0.5, 14], look: [2.2, 0.2, 0], cr: { p: [8.5, k ? 2.3 : -0.2, -1], s: 0.75, c: 'cyan' } }),
   },
@@ -220,12 +220,12 @@ export const part1: Slide[] = [
     html: `
       <div class="narrow">
         ${kick('H02', 'Cómo encaja con lo que ya tienen')}
-        ${title('Nueve piezas.<br>Dos contratos.')}
+        ${title('Se suma.<br>No reemplaza nada.')}
         <ol class="legend-steps">
-          <li data-s="1" class="t-amber"><b>C2 · el pedido</b>HTTPS con <code>id_solicitud</code> único. Responde ${chip('RECIBIDA')} recién después de guardar.</li>
-          <li data-s="2" class="t-green"><b>C1 · los turnos</b>Su técnico sigue con su planilla y carga un CSV. Todo o nada.</li>
+          <li data-s="1" class="t-amber"><b>El pedido del estudiante</b>Entra por web y queda guardado antes de decirle ${chip('RECIBIDA')}.</li>
+          <li data-s="2" class="t-green"><b>Los turnos</b>Su técnico sigue con su planilla. Una vez por día la exporta, y se aplica entera o no se aplica.</li>
           <li data-s="3"><b>Avisos y decisión</b>El correo avisa. Solo su técnico confirma o rechaza.</li>
-          <li data-s="4" class="t-cyan"><b>Fuente de verdad</b>La planilla, para turnos asignados. TurnoLab, para solicitudes.</li>
+          <li data-s="4" class="t-cyan"><b>Quién manda en qué</b>La planilla, en los turnos asignados. TurnoLab, en los pedidos.</li>
         </ol>
       </div>
       ${GRAPH.map((n, i) => `<div class="pinlabel node own-${n.own}" data-s="0" ${pin([n.p[0], n.p[1] - 0.62, n.p[2]])}><i>${i + 1}</i>${NODE_NAMES[i]}</div>`).join('')}
@@ -259,8 +259,8 @@ export const part1: Slide[] = [
       <div class="tally" data-s="2">
         <small>Reposiciones creadas</small><b>1</b><s>sin identificador: 2</s>
       </div>
-      <p class="note wide" data-s="3">Un POST no es idempotente (RFC 9110 §9.2.2): deduplicar es responsabilidad nuestra, no de ustedes. Y hasta que exista ${chip('CONFIRMADA')} no afirmamos nada.</p>
-      ${decision(4, 'D-002', 'CSV validado de solo lectura y solicitudes con identificador único.', 'API en tiempo real: el dato dice <code>correo_hoja_calculo</code> y nada indica que la tengan.', 'ustedes necesitan actualización inmediata o el técnico no sostiene la exportación.')}`,
+      <p class="note wide" data-s="3">Un turno pedido dos veces es un solo turno: eso lo garantizamos nosotros, no ustedes. Y hasta que exista ${chip('CONFIRMADA')} no le prometemos nada al estudiante.</p>
+      ${decision(4, 'D-002', 'La planilla del técnico, exportada y validada, más pedidos que no se duplican.', 'API en tiempo real: el dato dice <code>correo_hoja_calculo</code> y nada indica que la tengan.', 'ustedes necesitan actualización inmediata o el técnico no sostiene la exportación.')}`,
     scene: (k) => ({ f: 'graph', k: 1, cam: [-2.2, 1.6, 10.5], look: [3.4, -0.2, 0], cr: { p: [6.6, 1.5, 1.5], s: 0.9, c: k === 1 ? 'red' : 'amber', dark: k === 1 } }),
   },
 
@@ -294,9 +294,9 @@ export const part1: Slide[] = [
         <div data-s="1">${chip('RECIBIDA')}<p>Una regla verifica que el turno sea suyo y que no haya otra solicitud abierta.</p>${tag('AUTOMATIZACIÓN')}</div>
         <div data-s="2"><span>${chip('CONFIRMADA')}${chip('RECHAZADA')}</span><p>Reponer lo decide el técnico. TurnoLab no ve la sesión: no sabe de quién fue el corte.</p>${tag('DECISIÓN HUMANA')}</div>
         <div data-s="3">${chip('EN_REVISIÓN')}<p>Si la planilla y TurnoLab no coinciden, la conciliación detecta. No corrige.</p>${tag('EXCEPCIÓN')}</div>
-        <div data-s="4"><span>${chip('INTERRUMPIDO')}<em>→</em>${chip('REPUESTO')}</span><p>Solo cuando el turno nuevo figura ${chip('REALIZADO')}. Indicador: <code>tasa_de_interrupciones_repuestas</code>.</p>${tag('SIN ÉXITO SIN EVIDENCIA')}</div>
+        <div data-s="4"><span>${chip('INTERRUMPIDO')}<em>→</em>${chip('REPUESTO')}</span><p>Solo cuando el turno nuevo figura ${chip('REALIZADO')}. De ahí sale el número que les vamos a reportar.</p>${tag('SIN ÉXITO SIN EVIDENCIA')}</div>
       </div>
-      ${decision(5, 'D-003', 'Solicitud asíncrona con estado compartido e historial. Se automatizan elegibilidad, deduplicación y conciliación.', 'Automatizar la decisión de reponer: no se puede verificar la causa del corte.', 'una planilla con formulario logra la misma tasa o el técnico no sostiene el doble registro.')}`,
+      ${decision(5, 'D-003', 'Un pedido con estado e historial que ven todos. Automatizamos los controles repetitivos; reponer lo decide su técnico.', 'Automatizar la decisión de reponer: no se puede verificar la causa del corte.', 'una planilla con formulario logra la misma tasa o el técnico no sostiene el doble registro.')}`,
     scene: (k) => ({
       f: 'helix', k,
       /* La hélice se corre a la derecha para dejarle aire a las filas de estados. */
