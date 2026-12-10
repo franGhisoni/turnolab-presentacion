@@ -570,3 +570,6 @@ html.preview .chrome, html.preview .progress { display: none; }
 
 /* Puntero láser del presentador */
 .laser { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
+.cap.wide3 { width: 1180px; }
+.cap.wide3 td { font-size: 21px; }
+.cap.wide3 td:first-child { white-space: nowrap; }

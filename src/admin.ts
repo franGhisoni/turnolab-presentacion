@@ -3,6 +3,7 @@ import '@fontsource-variable/jetbrains-mono';
 import './admin.css';
 import { advance, fmt, hitoIndex, HITOS, MAIN, numero, planUntil, SLIDES, speakerOf, TOTAL } from './deck';
 import { createSync } from './sync';
+import { BANCO } from './qa';
 
 /**
  * Vista del presentador: qué decir en cada slide (sincronizado al paso),
@@ -39,6 +40,10 @@ root.innerHTML = `
       <div class="nextrow">
         <div class="next"><small>Próximo clic</small><b></b><span></span><em class="handoff" hidden></em></div>
         <button type="button" class="more" data-do="more" aria-expanded="false">Más</button>
+      </div>
+      <div class="ask">
+        <input type="search" class="qsearch" placeholder="Buscar pregunta o tema: costo, IA, salida, Q07…" autocomplete="off" enterkeyhint="search" />
+        <div class="qres"></div>
       </div>
       <div class="tools">
         <button data-do="timer">Iniciar cronómetro</button>
@@ -95,7 +100,7 @@ function render() {
     lastSlide = s.slide;
     slideAt = Date.now();
   }
-  $('.where b').textContent = slide.anexo ? `Anexo ${numero(s.slide)} · se vuelve desde la lista` : `${s.slide + 1} / ${MAIN}`;
+  $('.where b').textContent = slide.anexo ? `Anexo ${numero(s.slide)}` : `${s.slide + 1} / ${MAIN}`;
   $('.where small').textContent = slide.steps.length ? `paso ${s.step} de ${slide.steps.length}` : 'sin pasos';
   $('.hito').textContent = slide.hito ?? '';
   $('.hito').hidden = !slide.hito;
@@ -214,6 +219,18 @@ root.addEventListener('click', (e) => {
     if (idx >= 0) sync.set({ slide: idx, step: 0, blackout: false });
     return;
   }
+  const goBtn = t.closest<HTMLElement>('[data-go]');
+  if (goBtn) {
+    const i = Number(goBtn.dataset.go);
+    /* En preguntas se proyecta el slide completo, con todos sus pasos a la vista. */
+    sync.set({ slide: i, step: SLIDES[i].steps.length, blackout: false });
+    return;
+  }
+  const qq = t.closest<HTMLElement>('.qhit .qq');
+  if (qq) {
+    qq.parentElement!.classList.toggle('open');
+    return;
+  }
   const dot = t.closest<HTMLElement>('.dots li[data-step]');
   if (dot) {
     sync.set({ step: Number(dot.dataset.step), blackout: false });
@@ -262,6 +279,10 @@ function toggleTimer() {
 }
 
 addEventListener('keydown', (e) => {
+  if ((e.target as HTMLElement).closest('input, textarea')) {
+    if (e.key === 'Escape') (e.target as HTMLInputElement).blur();
+    return;
+  }
   const k = e.key.toLowerCase();
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); }
   else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); }
@@ -334,6 +355,53 @@ function setMore(open: boolean) {
   };
   touch.addEventListener('pointerup', up);
   touch.addEventListener('pointercancel', up);
+}
+
+/* Buscador de preguntas: el banco del grupo más los slides; cada resultado proyecta su apoyo con un toque. */
+{
+  const input = $<HTMLInputElement>('.qsearch');
+  const out = $('.qres');
+  const norm = (x: string) => x.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const idx = new Map(SLIDES.map((sl, i) => [sl.id, i]));
+  const tag = (i: number) => `${numero(i)} · ${SLIDES[i].label.replace(/^Anexo · /, '')}`;
+  const goBtn = (i: number) => `<button type="button" data-go="${i}" class="${SLIDES[i].anexo ? 'ax' : ''}">${tag(i)}</button>`;
+  const items = BANCO.map((x) => {
+    const annex = SLIDES.map((sl, i) => (sl.qa?.includes(x.id) ? i : -1)).filter((i) => i >= 0);
+    const main = x.slides.map((id) => idx.get(id) ?? -1).filter((i) => i >= 0);
+    const targets = [...new Set([...annex, ...main])];
+    const hay = norm([x.id, x.cat, x.who, x.q, x.a, x.re, ...targets.map((i) => SLIDES[i].label)].join(' '));
+    return { x, targets, hay };
+  });
+  const slideHits = SLIDES.map((sl, i) => ({ i, hay: norm(`${numero(i)} ${sl.label} ${sl.act} ${(sl.qa ?? []).join(' ')}`) }));
+  const annexes = SLIDES.map((sl, i) => (sl.anexo ? i : -1)).filter((i) => i >= 0);
+  const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const draw = () => {
+    const terms = norm(input.value).split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      out.innerHTML = `<p class="qlabel">Anexos</p><div class="qgo">${annexes.map(goBtn).join('')}</div>`;
+      return;
+    }
+    /* Gana quien coincide con más palabras: tolera preguntas dichas a medias. */
+    const score = (hay: string) => terms.filter((t) => hay.includes(t)).length;
+    const best = Math.max(0, ...items.map((it) => score(it.hay)), ...slideHits.map((h) => score(h.hay)));
+    const qs = best ? items.filter((it) => score(it.hay) === best).slice(0, 12) : [];
+    const ss = best ? slideHits.filter((h) => score(h.hay) === best).slice(0, 6) : [];
+    out.innerHTML =
+      (ss.length ? `<p class="qlabel">Slides</p><div class="qgo">${ss.map((h) => goBtn(h.i)).join('')}</div>` : '') +
+      (qs.length ? `<p class="qlabel">Preguntas</p>` : '') +
+      qs
+        .map(
+          ({ x, targets }) => `<div class="qhit${qs.length === 1 ? ' open' : ''}">
+            <button type="button" class="qq"><small>${x.id} · ${x.cat} · responde ${x.who}${x.prof ? ' · <em>profesor</em>' : ''}</small>${esc(x.q)}</button>
+            <div class="qa"><p>${esc(x.a)}</p>${x.re ? `<p class="re"><b>Si repreguntan:</b> ${esc(x.re)}</p>` : ''}</div>
+            <div class="qgo">${targets.map(goBtn).join('')}</div>
+          </div>`,
+        )
+        .join('') +
+      (!qs.length && !ss.length ? '<p class="qlabel">Sin resultados</p>' : '');
+  };
+  input.addEventListener('input', draw);
+  draw();
 }
 
 render();
