@@ -22,6 +22,10 @@ export interface Slide {
   notes: string[];
   /** Aviso para quien presenta (dato a confirmar, contenido reconstruido). */
   warn?: string;
+  /** Anexo: no entra en el recorrido normal; se abre desde la lista del /admin o el mapa (G) si preguntan. Van al final. */
+  anexo?: boolean;
+  /** Preguntas del banco (Q01…Q36) que este slide ayuda a responder. */
+  qa?: string[];
   html: string;
   scene: (step: number) => SceneSpec;
 }
@@ -30,6 +34,11 @@ export const SLIDES: Slide[] = pitch;
 /** Capítulos del relato: el riel de arriba y el salto rápido del /admin. */
 export const HITOS: string[] = [...new Set(SLIDES.map((s) => s.act))];
 export const TOTAL = SLIDES.reduce((s, x) => s + x.dur, 0);
+/** Cantidad de slides del recorrido; los anexos vienen después. */
+export const MAIN = SLIDES.filter((s) => !s.anexo).length;
+if (SLIDES.slice(MAIN).some((s) => !s.anexo)) throw new Error('Los anexos tienen que ir al final del mazo.');
+/** Número visible: 01…24 en el recorrido, A1…A6 en los anexos. */
+export const numero = (i: number) => (i < MAIN ? String(i + 1).padStart(2, '0') : `A${i - MAIN + 1}`);
 
 /**
  * Reparto sugerido por acto para ensayar los pases de posta del Grupo 5
@@ -57,14 +66,15 @@ export function advance(s: State, dir: 1 | -1): Partial<State> {
   const slide = SLIDES[s.slide];
   if (dir === 1) {
     if (s.step < slide.steps.length) return { step: s.step + 1 };
-    if (s.slide >= SLIDES.length - 1) return {};
+    /* El recorrido termina en el último slide principal: un clic de más no abre los anexos. */
+    if (s.slide >= SLIDES.length - 1 || s.slide === MAIN - 1) return {};
     const patch: Partial<State> = { slide: s.slide + 1, step: 0 };
     /* El cronómetro arranca solo al salir de la portada. */
     if (s.slide === 0 && !s.started && s.paused === 0) patch.started = Date.now();
     return patch;
   }
   if (s.step > 0) return { step: s.step - 1 };
-  if (s.slide === 0) return {};
+  if (s.slide === 0 || s.slide === MAIN) return {};
   return { slide: s.slide - 1, step: SLIDES[s.slide - 1].steps.length };
 }
 

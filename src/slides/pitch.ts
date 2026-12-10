@@ -782,7 +782,199 @@ const slides: Slide[] = [
         ? { f: 'haze', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], glass: { beams: 0.72, c: [0.04, 0.48, 0.24], orb: { p: [6.4, 0.4, 0], s: 2.25 } } }
         : { f: 'haze', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], cr: { p: [7.4, 0.2, 0], s: 1.3, c: 'green' } },
   },
+
+  /* ═══════════════════════ ANEXOS · solo si preguntan (no entran en el recorrido) ═══════════════════════ */
+
+  /* A1 · Las cinco reglas */
+  {
+    id: 'anexo-reglas',
+    act: 'Cómo funciona',
+    speaker: 'Ferreyra',
+    label: 'Anexo · Las cinco reglas, en orden',
+    dur: 0,
+    anexo: true,
+    qa: ['Q25', 'Q30', 'Q34'],
+    steps: [],
+    notes: [
+      '(Solo si preguntan: Q25, Q30 o Q34.) Son cinco reglas fijas, en orden, y gana la primera que se cumple. Si falta la planilla, espera; si el legajo no coincide o el turno está ocupado, deriva a una persona. Cada estado guarda la regla que lo produjo, y rechazar nunca es automático. (Volver: tecla Fin o la lista del /admin.)',
+    ],
+    html: `
+      <div class="narrow wide">
+        ${head(0, 'Anexo · Cómo decide')}
+        ${title('Cinco reglas,<br>en orden.')}
+        <ol class="rules">
+          <li data-s="0"><i>R1</i><span>¿Llegó la planilla del día, completa?</span><b>No: sigue recibido, con la fecha de la planilla</b></li>
+          <li data-s="0"><i>R2</i><span>¿El código figura en la planilla?</span><b>No: sigue recibido, todavía sin asignar</b></li>
+          <li data-s="0"><i>R3</i><span>¿Coincide el legajo, y no falta?</span><b>No: revisión del técnico</b></li>
+          <li data-s="0"><i>R4</i><span>¿Otro legajo ocupa el equipo y el horario?</span><b>Sí: revisión, con prioridad</b></li>
+          <li data-s="0"><i>R5</i><span>Todo coincide</span><b>Confirmado, con aviso al estudiante</b></li>
+        </ol>
+        <p class="note slim" data-s="0"><b>Gana la primera que se cumple.</b> Un dato que falta no es un «no»: espera o deriva. Rechazar nunca es automático.</p>
+      </div>`,
+    scene: (k) => ({ f: 'haze', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], cr: { p: [8.6, 1.4, 0], s: 1.1, c: k >= 0 ? 'cyan' : 'green' } }),
+  },
+
+  /* A2 · El indicador como rango */
+  {
+    id: 'anexo-indicador',
+    act: 'Medición e IA',
+    speaker: 'Ferreyra',
+    label: 'Anexo · Prácticas recuperadas, como rango',
+    dur: 0,
+    anexo: true,
+    qa: ['Q22', 'Q23'],
+    steps: [],
+    notes: [
+      '(Solo si preguntan: Q22 o Q23.) No partimos de los pedidos, sino de la planilla: todo turno vencido sin realizado queda sin cierre y le preguntamos al estudiante. Quien no responde no desaparece: el piso lo cuenta como práctica perdida y el techo lo deja afuera, con la tasa de respuesta al lado. Y publicamos tres números juntos: reservas, prácticas recuperadas e intentos por práctica. Es una propuesta. (Volver: tecla Fin o la lista del /admin.)',
+    ],
+    html: `
+      <div class="narrow wide">
+        ${head(0, 'Anexo · Cómo se mide')}
+        ${title('Un rango.<br>No una cifra inflada.')}
+        <p class="formula" data-s="0">piso = repuestos ÷ (cortes confirmados + sin cierre sin respuesta)<br>techo = repuestos ÷ cortes confirmados</p>
+        <div class="facts four">
+          <div data-s="0"><small>Población</small><b>Todo turno vencido de la planilla</b></div>
+          <div data-s="0"><small>Sin respuesta</small><b>En el piso, cuenta como perdida</b></div>
+          <div data-s="0"><small>Junto al rango</small><b>La tasa de respuesta</b></div>
+          <div data-s="0"><small>Con menos de 80 %</small><b>Se publica como preliminar</b></div>
+        </div>
+        <p class="note slim" data-s="0">${tag('Propuesta')} <b>Tres números juntos, por laboratorio:</b> reservas gestionadas, prácticas recuperadas e intentos por práctica. Si sube el primero y no el segundo, se ve.</p>
+      </div>`,
+    scene: (k) => ({ f: 'wave', cam: [0.3, 1.1, 13.6], look: [1.2, 0, 0], cr: { p: [8.2, 1.8, 0], s: 1.0, c: k >= 0 ? 'amber' : 'cyan' } }),
+  },
+
+  /* A3 · Qué incluye el costo */
+  {
+    id: 'anexo-costos',
+    act: 'Confianza y costo',
+    speaker: 'Fernandez',
+    label: 'Anexo · Qué incluye el costo y qué no',
+    dur: 0,
+    anexo: true,
+    qa: ['Q08', 'Q10', 'Q11'],
+    steps: [],
+    notes: [
+      '(Solo si preguntan: Q08, Q10 u Q11.) Esencial: doscientos veinticinco por mes, ciento veinticinco del técnico y cien de soporte. Afuera queda la puesta en marcha, que cotizamos con el piloto. La plataforma: mil, más sesenta y cinco de continuidad. Compartida, el servicio cuesta novecientos treinta, sin cuota firme por institución. Y los ajustes pueden sumar hasta ciento setenta y cinco minutos del técnico, que el piloto mide. (Volver: tecla Fin o la lista del /admin.)',
+    ],
+    html: `
+      ${head(0, 'Anexo · Cuánto cuesta')}
+      ${title('Qué está en el número.<br>Y qué no.')}
+      <div class="ab">
+        <article data-s="0">
+          <small>TurnoLab Esencial</small><h3>USD 225 por mes</h3>
+          <p>Técnico, 5 h: USD 125. Soporte, 4 h: USD 100.</p>
+          <footer>Afuera: la puesta en marcha, que se cotiza con el piloto</footer>
+        </article>
+        <article data-s="0">
+          <small>Plataforma completa</small><h3>USD 1.000 por mes</h3>
+          <p>Servicio: USD 750. Técnico, 10 h: USD 250.</p>
+          <footer>Afuera: continuidad ante caídas, USD 65 por mes</footer>
+        </article>
+      </div>
+      <p class="note slim" data-s="0"><b>Compartida con otra institución:</b> el servicio cuesta USD 930 por mes, con tres réplicas. La cuota de cada una no tiene cifra firme. ${tag('Estimado')}</p>
+      <p class="note slim" data-s="0"><b>Ajustes que mide el piloto:</b> hasta 175 min del técnico por mes, 100 de conciliación y 75 de conflictos. No están en los USD 225. ${tag('A comprobar')}</p>`,
+    scene: (k) => ({ f: 'wave', cam: [0.6, 1.2, 13.9], look: [1.6, 0, 0], cr: { p: [8.1, 2.4, -0.5], s: 0.9, c: k >= 0 ? 'cyan' : 'green' } }),
+  },
+
+  /* A4 · Caídas y pérdida de datos */
+  {
+    id: 'anexo-recuperacion',
+    act: 'Dónde corre',
+    speaker: 'Ferreyra',
+    label: 'Anexo · Si se cae algo o se pierde un dato',
+    dur: 0,
+    anexo: true,
+    qa: ['Q31', 'Q32', 'Q33'],
+    steps: [],
+    notes: [
+      '(Solo si preguntan: Q31, Q32 u Q33.) Si cae una zona, entra el modo esencial y no se emiten confirmaciones nuevas. Si cae la base, vuelven a planilla y correo sin perder turnos. Si se pierde un registro, reprocesamos las exportaciones guardadas, y como contamos turnos y no filas, nada se cuenta dos veces. Y declaramos dos brechas: veinticinco minutos de datos contra diez, y cuarenta y tres para volver contra cuarenta. (Volver: tecla Fin o la lista del /admin.)',
+    ],
+    html: `
+      <div class="narrow wide">
+        ${head(0, 'Anexo · Continuidad')}
+        ${title('Cuando algo<br>se cae.')}
+        <ol class="rules">
+          <li data-s="0"><i>01</i><span>Cae una zona</span><b>Siguen los pedidos; se pausan las confirmaciones</b></li>
+          <li data-s="0"><i>02</i><span>Cae la base</span><b>Planilla y correo, sin perder turnos</b></li>
+          <li data-s="0"><i>03</i><span>Se pierde un registro</span><b>Se reprocesa: cuenta turnos, no filas</b></li>
+        </ol>
+        <table class="cap eqt" data-s="0">
+          <thead><tr><th></th><th>Hoy</th><th>Objetivo</th></tr></thead>
+          <tbody>
+            <tr><td>Datos que se pueden perder</td><td class="t-red">25 min</td><td>10 min</td></tr>
+            <tr><td>Tiempo para volver a operar</td><td class="t-red">43 min</td><td>40 min</td></tr>
+          </tbody>
+        </table>
+        <p class="note slim" data-s="0">Restauración probada y ensayo cada trimestre. ${tag('Estimado')}</p>
+      </div>`,
+    scene: (k) => ({ f: 'haze', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], cr: { p: [8.6, 1.4, 0], s: 1.1, c: k >= 0 ? 'cyan' : 'green' } }),
+  },
+
+  /* A5 · El orden de la cola */
+  {
+    id: 'anexo-prioridad',
+    act: 'Medición e IA',
+    speaker: 'Ferreyra',
+    label: 'Anexo · Quién va primero en la cola',
+    dur: 0,
+    anexo: true,
+    qa: ['Q24'],
+    steps: [],
+    notes: [
+      '(Solo si preguntan: Q24.) Hoy van primero los conflictos, hasta dos por día y por técnico. Pero en los días pico hay dos coma veinticinco conflictos, y esos días son los de exámenes. Por eso proponemos vencimiento primero: quien vence en dos días hábiles o menos, después los conflictos, después el orden de llegada. La fecha solo ordena la cola: nunca confirma ni rechaza. (Volver: tecla Fin o la lista del /admin.)',
+    ],
+    html: `
+      ${head(0, 'Anexo · Prioridad')}
+      ${title('Quién va primero<br>en la cola.')}
+      <div class="ab">
+        <article data-s="0">
+          <small>Hoy · aprobado</small><h3>Conflictos primero</h3>
+          <p>Hasta 2 por día y por técnico. El resto, por orden de llegada.</p>
+          <footer>Día pico: 2,25 conflictos, más que el tope</footer>
+        </article>
+        <article data-s="0">
+          <small>Propuesta</small><h3>Vencimiento primero</h3>
+          <p>Primero, quien vence en 2 días hábiles o menos. Después, los conflictos. Después, el orden de llegada.</p>
+          <footer>Se mide lo realizado antes de la fecha límite</footer>
+        </article>
+      </div>
+      <p class="note slim" data-s="0"><b>La fecha límite solo ordena la cola:</b> nunca confirma ni rechaza. Si no hay turno antes, decide la jefatura ese mismo día.</p>`,
+    scene: (k) => ({ f: 'anchor', cam: [1.2 + k * 0.2, 0.1, 13.2], look: [2.2, 0, 0], cr: { p: [8.4, 1.8, 0], s: 0.9, c: 'amber' } }),
+  },
+
+  /* A6 · La exportación diaria */
+  {
+    id: 'anexo-exportacion',
+    act: 'Dónde corre',
+    speaker: 'Ferreyra',
+    label: 'Anexo · La exportación diaria, no una API',
+    dur: 0,
+    anexo: true,
+    qa: ['Q13', 'Q34', 'Q35'],
+    steps: [],
+    notes: [
+      '(Solo si preguntan: Q13, Q34 o Q35.) Los turnos viven en su planilla, así que leemos una exportación por día y no le pedimos a TI que construya integraciones. Trae una fila de cierre: si llega cortada, se rechaza entera. Procesarla lleva unos doce segundos. El dato puede tener hasta veinticuatro horas, y para un turno del mismo día hay una carga extra. Si mañana tienen una API, cambiamos el conector, no el producto. (Volver: tecla Fin o la lista del /admin.)',
+    ],
+    html: `
+      <div class="narrow wide">
+        ${head(0, 'Anexo · Integración')}
+        ${title('Un archivo por día.<br>Sin integrar sistemas.')}
+        <p class="formula" data-s="0">codigo, id_turno, fecha, hora, equipo, legajo, estado<br>FIN · formato · corte · cantidad de filas</p>
+        <div class="facts four">
+          <div data-s="0"><small>Si llega cortado</small><b>Se rechaza entero</b></div>
+          <div data-s="0"><small>Proceso</small><b>12 s; 24 s en día pico</b></div>
+          <div data-s="0"><small>Frescura</small><b>Hasta 24 h; carga extra el mismo día</b></div>
+          <div data-s="0"><small>Si hay API</small><b>Cambia el conector, no el producto</b></div>
+        </div>
+        <p class="note slim" data-s="0">${tag('A comprobar')} Las columnas, con la exportación de prueba. ${tag('Propuesta')} El aviso dice de qué hora es la planilla, y cada carga vuelve a comprobar lo confirmado.</p>
+      </div>`,
+    scene: (k) => ({ f: 'haze', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], cr: { p: [8.6, 1.4, 0], s: 1.1, c: k >= 0 ? 'cyan' : 'green' } }),
+  },
 ];
 
-/* El número de hoja sale del orden: se pueden sumar o mover slides sin renumerar a mano. */
-export const pitch: Slide[] = slides.map((x, i) => ({ ...x, html: x.html.replace('{{N}}', String(i + 1).padStart(2, '0')) }));
+/* El número de hoja sale del orden: se pueden sumar o mover slides sin renumerar a mano. Los anexos se numeran A1, A2… */
+const principales = slides.filter((x) => !x.anexo).length;
+export const pitch: Slide[] = slides.map((x, i) => ({
+  ...x,
+  html: x.html.replace('{{N}}', i < principales ? String(i + 1).padStart(2, '0') : `A${i - principales + 1}`),
+}));

@@ -1,7 +1,7 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/jetbrains-mono';
 import './admin.css';
-import { advance, fmt, hitoIndex, HITOS, planUntil, SLIDES, speakerOf, TOTAL } from './deck';
+import { advance, fmt, hitoIndex, HITOS, MAIN, numero, planUntil, SLIDES, speakerOf, TOTAL } from './deck';
 import { createSync } from './sync';
 
 /**
@@ -53,7 +53,7 @@ root.innerHTML = `
   </main>
   <nav class="list" hidden>
     <div class="list-head"><b>Saltar a un slide</b><button type="button" data-do="list">Cerrar ✕</button></div>
-    <ol>${SLIDES.map((s, i) => `<li data-i="${i}"><i>${String(i + 1).padStart(2, '0')}</i><span>${s.hito ?? s.act}</span><b>${s.label}</b><em>${speakerOf(i)}</em><small>${fmt(s.dur * 1000)}</small></li>`).join('')}</ol>
+    <ol>${SLIDES.map((s, i) => `<li data-i="${i}"${s.anexo ? ' class="anexo"' : ''}><i>${numero(i)}</i><span>${s.anexo ? 'Anexo' : s.hito ?? s.act}</span><b>${s.label}</b><em>${speakerOf(i)}</em><small>${s.anexo ? (s.qa ?? []).join(' ') : fmt(s.dur * 1000)}</small></li>`).join('')}</ol>
   </nav>
   <div class="modal" hidden>
     <div class="modal-box">
@@ -95,7 +95,7 @@ function render() {
     lastSlide = s.slide;
     slideAt = Date.now();
   }
-  $('.where b').textContent = `${s.slide + 1} / ${SLIDES.length}`;
+  $('.where b').textContent = slide.anexo ? `Anexo ${numero(s.slide)} · se vuelve desde la lista` : `${s.slide + 1} / ${MAIN}`;
   $('.where small').textContent = slide.steps.length ? `paso ${s.step} de ${slide.steps.length}` : 'sin pasos';
   $('.hito').textContent = slide.hito ?? '';
   $('.hito').hidden = !slide.hito;

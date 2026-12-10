@@ -2,7 +2,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
 import gsap from 'gsap';
-import { advance, hitoIndex, HITOS, SLIDES, speakerOf } from './deck';
+import { advance, hitoIndex, HITOS, MAIN, numero, SLIDES, speakerOf } from './deck';
 import { applyAt, exitSlide, hide, reveal } from './kinetic';
 import { createScene } from './scene';
 import { createSync } from './sync';
@@ -47,7 +47,7 @@ stage.innerHTML = `
   </header>
   <footer class="chrome bottom">
     <div class="who">Hilván · TurnoLab</div>
-    <div class="pager"><b></b><span>/ ${String(SLIDES.length).padStart(2, '0')}</span></div>
+    <div class="pager"><b></b><span>/ ${String(MAIN).padStart(2, '0')}</span></div>
   </footer>
   <div class="progress"><i></i></div>
   <div class="blackout" hidden>
@@ -59,12 +59,12 @@ stage.innerHTML = `
   </div>
   <div class="overview" hidden>
     <header>
-      <div class="brand"><i></i>Mapa de la presentación <span>${SLIDES.length} slides</span></div>
+      <div class="brand"><i></i>Mapa de la presentación <span>${MAIN} slides${SLIDES.length > MAIN ? ` + ${SLIDES.length - MAIN} anexos` : ''}</span></div>
       <small>Clic en cualquier slide para saltar · <b>G</b> o <b>Esc</b> para cerrar</small>
     </header>
     <div class="ov-grid">${SLIDES.map(
       (s, i) => `<button type="button" class="ov-card" data-jump="${i}">
-        <span class="ov-top"><i>${String(i + 1).padStart(2, '0')}</i>${s.hito ? `<b>${s.hito}</b>` : `<small>${s.act}</small>`}<em>${speakerOf(i)}</em></span>
+        <span class="ov-top"><i>${numero(i)}</i>${s.hito ? `<b>${s.hito}</b>` : `<small>${s.act}</small>`}<em>${speakerOf(i)}</em></span>
         <strong>${s.label}</strong>
       </button>`,
     ).join('')}</div>
@@ -278,8 +278,8 @@ function show(index: number, step: number, instant = false) {
   }
 
   /* Marco: acto, hitos recorridos, paginado y avance. */
-  actEl.textContent = slide.act;
-  pagerEl.textContent = String(index + 1).padStart(2, '0');
+  actEl.textContent = slide.anexo ? `Anexo · ${slide.act}` : slide.act;
+  pagerEl.textContent = numero(index);
   const hi = HITOS.indexOf(slide.act);
   const lastOfHito = SLIDES[index + 1]?.act !== slide.act && step === slide.steps.length;
   whoEl.textContent = `Hilván · Expone ${speakerOf(index)}`;
@@ -289,8 +289,8 @@ function show(index: number, step: number, instant = false) {
   });
   overviewEl.querySelectorAll<HTMLElement>('.ov-card').forEach((btn, i) => btn.classList.toggle('on', i === index));
   stage.classList.toggle('cover', index === 0);
-  const done = SLIDES.slice(0, index).reduce((a, s) => a + s.steps.length + 1, 0) + step;
-  const all = SLIDES.reduce((a, s) => a + s.steps.length + 1, 0) - 1;
+  const all = SLIDES.slice(0, MAIN).reduce((a, s) => a + s.steps.length + 1, 0) - 1;
+  const done = index >= MAIN ? all : SLIDES.slice(0, index).reduce((a, s) => a + s.steps.length + 1, 0) + step;
   progressEl.style.transform = `scaleX(${done / all})`;
 }
 
@@ -457,7 +457,7 @@ else {
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); }
     else if (e.key === 'Home') sync.set({ slide: 0, step: 0, blackout: false });
-    else if (e.key === 'End') sync.set({ slide: SLIDES.length - 1, step: 0, blackout: false });
+    else if (e.key === 'End') sync.set({ slide: MAIN - 1, step: 0, blackout: false });
     else if (k === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
   });
   addEventListener('click', (e) => {
