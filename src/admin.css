@@ -148,3 +148,6 @@ aside { display: grid; gap: 8px; padding: 8px 14px; align-content: start; border
   .pace b { font-size: 12px; }
   .more { padding: 0 10px; font-size: 12px; }
 }
+.hitos .sp { color: #dbe3ff; border-color: rgba(79, 107, 255, 0.5); }
+.hitos .sp.on { background: rgba(79, 107, 255, 0.28); border-color: var(--accent); color: #fff; }
+.hitos .sep { flex: none; width: 1px; margin: 2px 4px; background: var(--line); }

@@ -13,6 +13,14 @@ import { BANCO } from './qa';
 const sync = createSync();
 const root = document.querySelector<HTMLElement>('#admin')!;
 
+/* Tramos de cada orador en el recorrido: dónde arranca cada bloque seguido de la misma persona. */
+const BLOCKS = SLIDES.slice(0, MAIN)
+  .map((_, i) => i)
+  .filter((i) => i === 0 || speakerOf(i) !== speakerOf(i - 1))
+  .map((start) => ({ start, sp: speakerOf(start) }));
+const SPEAKERS = [...new Set(BLOCKS.map((b) => b.sp))];
+const blockOf = (i: number) => [...BLOCKS].reverse().find((b) => b.start <= i)!;
+
 root.innerHTML = `
   <header class="bar">
     <button class="clock" title="Iniciar o pausar el cronómetro"><b>0:00</b><small>de ${fmt(TOTAL * 1000)}</small></button>
@@ -39,6 +47,8 @@ root.innerHTML = `
     </div>
   </div>
   <nav class="hitos" aria-label="Salto rápido por hito">
+    ${SPEAKERS.map((sp) => `<button type="button" class="sp" data-sp="${sp}" title="Ir al tramo de ${sp}">${sp}</button>`).join('')}
+    <i class="sep"></i>
     ${HITOS.map((h) => `<button type="button" data-hito="${h}">${h}</button>`).join('')}
   </nav>
   <div class="pad">
@@ -142,8 +152,11 @@ function render() {
     nextEl.querySelector('span')!.textContent = 'Listos para preguntas del jurado';
   }
 
-  root.querySelectorAll<HTMLElement>('.hitos button').forEach((b) => {
-    b.classList.toggle('on', b.dataset.hito === slide.hito);
+  root.querySelectorAll<HTMLElement>('.hitos [data-hito]').forEach((b) => {
+    b.classList.toggle('on', b.dataset.hito === (slide.hito ?? slide.act));
+  });
+  root.querySelectorAll<HTMLElement>('.hitos [data-sp]').forEach((b) => {
+    b.classList.toggle('on', s.slide < MAIN && b.dataset.sp === speakerOf(s.slide));
   });
   list.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i === s.slide));
   $('[data-do="timer"]').textContent = s.started ? 'Pausar cronómetro' : s.paused ? 'Reanudar cronómetro' : 'Iniciar cronómetro';
@@ -213,6 +226,16 @@ root.addEventListener('click', (e) => {
     navigator.clipboard?.writeText(copyBtn.dataset.copy!).catch(() => {});
     copyBtn.textContent = 'Copiado';
     setTimeout(() => (copyBtn.textContent = 'Copiar'), 1400);
+    return;
+  }
+  const spBtn = t.closest<HTMLElement>('[data-sp]');
+  if (spBtn) {
+    /* Primer toque: el primer tramo de esa persona. Si ya está en uno suyo, salta al siguiente. */
+    const mine = BLOCKS.filter((b) => b.sp === spBtn.dataset.sp);
+    const cur = sync.get().slide;
+    const here = cur < MAIN ? blockOf(cur) : null;
+    const next = here && here.sp === spBtn.dataset.sp ? mine.find((b) => b.start > here.start) ?? mine[0] : mine[0];
+    sync.set({ slide: next.start, step: 0, blackout: false });
     return;
   }
   const hitoBtn = t.closest<HTMLElement>('[data-hito]');
