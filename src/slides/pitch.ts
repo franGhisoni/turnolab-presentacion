@@ -5,7 +5,7 @@ import { chip, count, pin, tag, title } from '../ui';
 
 /*
  * Guion de venta de Hilván (TurnoLab) para la Universidad de la Costa (FU35-0123).
- * Sigue el guion del grupo: 18 diapositivas, tres oradores, 20 minutos.
+ * Sigue el guion del grupo: 24 diapositivas con una demostración en vivo del MVP, tres oradores, unos 25 minutos.
  * Las notas de cada slide son el guion partido por clic: notes[i] se dice en el paso i.
  */
 
@@ -223,13 +223,13 @@ const slides: Slide[] = [
     act: 'La solución',
     speaker: 'Ghisoni',
     label: 'Una guía de tres pasos, no un visor',
-    dur: 65,
+    dur: 52,
     steps: ['Cuatro formas de acompañar', 'Lo que exige cada una', 'La guía, en tres pasos'],
     notes: [
-      'Una pregunta que siempre aparece: ¿y si le damos al estudiante algo inmersivo, realidad aumentada o virtual?',
-      'Comparamos cuatro formas de acompañarlo: un video corto, una guía en la página, realidad aumentada y realidad virtual. Van de menor a mayor costo, y de menor a mayor exigencia de equipos.',
-      'La realidad virtual exige visores que hoy no tienen, y no resuelve nada: la práctica ya es remota y simular el laboratorio no la reemplaza. La aumentada necesita una cámara y un objeto delante, y el estudiante está lejos del equipo. Y un video pesa demasiado para conexiones que fallan.',
-      'Lo que sí sirve es una guía 2D de tres pasos, liviana para conexiones que fallan: antes del turno, probar la conexión; si se corta, avisar con su código; después, contestar si terminó. No la mezclamos con el piloto: entra después, y se queda solo si sube la proporción de prácticas logradas al primer intento. (Pausa. Entrega el clicker.) Hasta acá, el porqué y el qué. Mateo les va a mostrar cómo viaja un pedido por dentro, y qué pasa cuando algo falla.',
+      '¿Y si le damos al estudiante algo inmersivo, realidad aumentada o virtual?',
+      'Comparamos cuatro formas de acompañarlo, de menor a mayor costo: un video corto, una guía en la página, realidad aumentada y realidad virtual.',
+      'La virtual exige visores que no tienen, y simular el laboratorio no reemplaza la práctica. La aumentada necesita al estudiante delante del equipo, y está lejos.',
+      'Alcanza con una guía 2D de tres pasos: probar la conexión antes del turno, avisar con su código si se corta y contestar si terminó. Entra después del piloto, y se queda solo si sube la práctica lograda al primer intento. (Pausa. Entrega el clicker.) Mateo les va a mostrar cómo viaja un pedido por dentro.',
     ],
     html: `
       <div class="narrow wide">
@@ -287,14 +287,14 @@ const slides: Slide[] = [
     act: 'Cómo funciona',
     speaker: 'Ferreyra',
     label: 'Cuando algo falla, nada se confirma solo',
-    dur: 60,
+    dur: 43,
     steps: ['Corte al enviar', 'Archivo incompleto', 'Turno ocupado', 'Segundo corte'],
     notes: [
-      'Ahora, lo que le importa a cualquier responsable de tecnología: ¿qué pasa cuando algo sale mal?',
-      'Si la red de la estudiante se corta al enviar, reintenta y el pedido no se duplica, porque cada pedido tiene su identificador.',
-      'Si la exportación llega incompleta, entra en cuarentena y rige la del día anterior. Nadie queda confirmado sobre un dato roto.',
-      'Si otro estudiante ya ocupa ese equipo en ese horario, el pedido va a revisión humana, con prioridad.',
-      'Y si la práctica repuesta se vuelve a cortar, no repetimos lo mismo: la jefatura elige otra condición, como otro horario o una conexión del campus. (Pausa.) Fíjense en el patrón: ante la duda, TurnoLab espera o deriva. Nunca rechaza solo, y nunca muestra un éxito que no pudo verificar.',
+      '¿Y cuando algo sale mal?',
+      'Si la red de la estudiante se corta al enviar, reintenta y el pedido no se duplica.',
+      'Si la exportación llega incompleta, no se procesa: rige la del día anterior.',
+      'Si el turno ya está ocupado, el pedido va a revisión humana, con prioridad.',
+      'Y si la práctica repuesta se vuelve a cortar, la jefatura elige otra condición, como otro horario o una conexión del campus. (Pausa.) Ante la duda, TurnoLab espera o deriva: nunca muestra un éxito que no pudo verificar. En un rato lo van a ver funcionando.',
     ],
     html: `
       <div class="narrow wide">
@@ -488,7 +488,7 @@ const slides: Slide[] = [
       '¿Desde dónde se usa? Separamos tres preguntas: quién es, lo dice la cuenta institucional; qué puede hacer, lo dice su rol; y desde dónde entra.',
       'El estudiante entra desde cualquier celular o computadora y ve solo su pedido. El técnico aprueba, rechaza y lee el buzón solo desde la PC del laboratorio, con segundo factor. Desde su celular ve la cola, sin legajos ni correos.',
       'No les proponemos gestionar los teléfonos de los estudiantes: es invasivo, y se paga por cada dispositivo, todos los meses; con unas decenas de teléfonos ya costaría más que todo Esencial. Nuestro costo en dispositivos es cero.',
-      'Y si el técnico pierde el celular con la sesión abierta: TI cierra las sesiones, se cambia la clave y el historial tiene que mostrar cero acciones después de la hora del aviso. En ese celular no había legajos. (Pausa. Entrega el clicker.) Nicolás les va a mostrar cómo se cuidan los datos, cuánto cuesta y qué les pedimos hoy.',
+      'Y si el técnico pierde el celular con la sesión abierta: TI cierra las sesiones, se cambia la clave y el historial tiene que mostrar cero acciones después de la hora del aviso. En ese celular no había legajos. (Pausa. Entrega el clicker.) Nicolás les va a mostrar todo esto funcionando, y después cuánto cuesta y qué les pedimos hoy.',
     ],
     html: `
       ${head(0, 'Dispositivos')}
@@ -510,6 +510,39 @@ const slides: Slide[] = [
     scene: (k) => ({ f: 'anchor', cam: [1.2 + k * 0.2, 0.1, 13.2], look: [2.2, 0, 0], cr: { p: [8.4, 1.8, 0], s: 0.9, c: k >= 3 ? 'green' : 'cyan' } }),
   },
 
+  /* ─────────────────────────── Demostración del MVP ─────────────────────────── */
+  {
+    id: 'demo',
+    act: 'Confianza y costo',
+    speaker: 'Fernandez',
+    label: 'Demostración: las reglas, funcionando',
+    dur: 135,
+    steps: ['Pide y no se duplica', 'Segundo corte', 'Carga la planilla', 'Archivo cortado', 'Jefatura y prueba de mesa'],
+    notes: [
+      'Gracias, Mateo. Antes de los números, les muestro las reglas funcionando, con datos ficticios. (Pasar a la pestaña del MVP, abierto desde el archivo local, con «Reiniciar demo» ya apretado y P-14 apagada en Jefatura. Si algo no responde en diez segundos, seguir con el video o dejarlo para las preguntas.)',
+      'Soy una estudiante y pido una reposición. (Estudiante › L-0977 › «Enviar pedido».) Me da un código y me dice «recibido», no «confirmado». (Tocar «Reenviar».) Si lo mando de nuevo, no se duplica.',
+      'Su reposición anterior no figura realizada, así que TurnoLab le pregunta. (Tocar «No, se cortó».) Es un segundo corte: no repetimos lo mismo, decide la jefatura.',
+      'Ahora, el técnico del Laboratorio 3 carga su planilla. (Técnico › Laboratorio 3 › «Usar» la planilla del día 2 › Procesar.) Se acepta, y los dos pedidos que estaban en revisión se confirman solos: corrigió su planilla, no tocó TurnoLab.',
+      'En el Laboratorio 2 la exportación llega cortada. (Laboratorio 2 › «Usar» la planilla cortada › Procesar.) Se rechaza entera y rige la de ayer.',
+      'Y la jefatura ve todo sin abrir la planilla. (Jefatura › «Correr la prueba».) Es la prueba de mesa que les pedimos antes del piloto: siete de siete. (Volver al mazo.) Esto no es lo que instalamos: el piloto es Esencial, estas mismas reglas sobre su planilla.',
+    ],
+    warn: 'Demostración en vivo de 2:15. Antes de empezar: MVP abierto desde el archivo local (MVP TurnoLab/index.html), «Reiniciar demo» y P-14 apagada en Jefatura. Plan B: el video grabado.',
+    html: `
+      <div class="narrow wide">
+        ${head(0, 'Demostración')}
+        ${title('Las reglas,<br>funcionando.')}
+        <ol class="rules">
+          <li data-s="1"><i>01</i><span>La estudiante pide y reenvía</span><b>Recibido, sin duplicar</b></li>
+          <li data-s="2"><i>02</i><span>Su reposición se vuelve a cortar</span><b>Decide la jefatura</b></li>
+          <li data-s="3"><i>03</i><span>El técnico carga la planilla del día</span><b>Dos revisiones, confirmadas</b></li>
+          <li data-s="4"><i>04</i><span>Llega una exportación cortada</span><b>Se rechaza entera</b></li>
+          <li data-s="5"><i>05</i><span>La jefatura corre la prueba de mesa</span><b>7 de 7</b></li>
+        </ol>
+        <p class="note slim" data-s="0">${tag('Demostración')} Datos ficticios. No es el piloto: el piloto es Esencial, sobre su planilla.</p>
+      </div>`,
+    scene: gateScene,
+  },
+
   /* ─────────────────────────── 13 · Datos mínimos ─────────────────────────── */
   {
     id: 'datos',
@@ -519,7 +552,7 @@ const slides: Slide[] = [
     dur: 68,
     steps: ['Datos mínimos', 'Acceso verificado', 'La salida', 'Tres frenos'],
     notes: [
-      'Gracias, Mateo. Antes del costo, los datos.',
+      'Lo que acaban de ver guarda muy poco. Antes del costo, los datos.',
       'TurnoLab guarda lo mínimo: legajo, turno, equipo, fechas y estados. Nunca nombre, documento ni el motivo del corte. Y esos datos se borran al cerrar el período de reclamos.',
       'Sus datos quedan en su propio espacio, con la identidad verificada desde el correo institucional, nunca desde el navegador. Y el proveedor de nube tiene que presentar certificaciones de seguridad y permitir elegir la región de los datos.',
       'Si deciden irse, se llevan todo en una exportación estándar, con noventa días de resguardo, y vuelven a planilla y correo.',
@@ -606,13 +639,13 @@ const slides: Slide[] = [
     act: 'Confianza y costo',
     speaker: 'Fernandez',
     label: 'La decisión en una página',
-    dur: 68,
+    dur: 66,
     steps: ['Inicial', 'Recurrente', 'Qué compran', 'Riesgo'],
     notes: [
       'Si tuvieran que llevarse una sola diapositiva, es esta.',
-      'Inversión inicial: no hay licencias ni servidores nuevos, porque Esencial corre sobre herramientas que ya tienen. La puesta en marcha, el armado a su medida y la capacitación del técnico, se cotiza con el alcance del piloto. Hoy no les damos un número que no podamos sostener.',
+      'Inversión inicial: no hay licencias ni servidores nuevos. La puesta en marcha, el armado a su medida y la capacitación del técnico, se cotiza con el alcance del piloto.',
       'Costo recurrente: doscientos veinticinco dólares por mes en el escenario base. Para empatarlo, TurnoLab tiene que evitar menos de dos minutos de trabajo por pedido.',
-      'Qué compran: las reglas configuradas a su operación, el código único, la detección de duplicados, la confirmación por coincidencia, los indicadores con dueño y cuatro horas de soporte por mes.',
+      'Qué compran: las reglas configuradas a su operación, los indicadores con dueño y cuatro horas de soporte por mes.',
       'Y cómo se controla el riesgo: si en el piloto no recupera más prácticas que una planilla bien hecha, o le da más trabajo al técnico, les recomendamos la planilla y no cobramos el producto. Un dato más: los ajustes de prioridad y conciliación pueden sumar hasta ciento setenta y cinco minutos de técnico por mes, y el piloto también los mide.',
     ],
     html: `
@@ -633,13 +666,13 @@ const slides: Slide[] = [
     act: 'El piloto',
     speaker: 'Fernandez',
     label: '90 días: validar, pilotear, decidir',
-    dur: 60,
+    dur: 44,
     steps: ['Días 1 a 30: validar', 'Días 31 a 90: pilotear', 'Día 90: decidir'],
     notes: [
       'Lo que les proponemos financiar no es un producto: son noventa días.',
-      'Del día uno al treinta, validamos: una exportación de prueba de la planilla, el armado de Esencial a su medida y una prueba de mesa con siete casos, que tiene que dar siete de siete. Si su planilla no admite fórmulas ni permisos por hoja, se lo decimos ahí y les entregamos la planilla mejorada.',
-      'Del treinta y uno al noventa, el piloto: dos cortes mensuales, un laboratorio con Esencial y otro con la planilla mejorada. Si aparece una sola confirmación sobre un turno ocupado, se frena y revisamos el motor.',
-      'El día noventa decide la Secretaría Académica, con los números del piloto. Si TurnoLab no recupera más prácticas o el técnico trabaja más, les recomendamos la planilla y no cobramos el producto. El piloto cuesta, como mucho, seiscientos setenta y cinco dólares, más la puesta en marcha.',
+      'Del día uno al treinta, validamos: una exportación de prueba, el armado de Esencial a su medida y la prueba de mesa que acaban de ver, siete de siete, ahora sobre su planilla. Si su planilla no admite fórmulas, se lo decimos ahí.',
+      'Del treinta y uno al noventa, el piloto, que les cuento en un momento.',
+      'Y el día noventa decide la Secretaría Académica, con sus números. El piloto cuesta, como mucho, seiscientos setenta y cinco dólares, más la puesta en marcha.',
     ],
     html: `
       <div class="narrow wide">
@@ -661,13 +694,13 @@ const slides: Slide[] = [
     act: 'El piloto',
     speaker: 'Fernandez',
     label: 'Piloto: dos laboratorios, dos cortes',
-    dur: 62,
+    dur: 51,
     steps: ['Dos carriles', 'Prácticas y minutos', 'Cero errores y revisión', 'Lo que necesitamos'],
     notes: [
-      '¿Cómo lo comprobamos? Con un piloto comparativo y honesto.',
-      'Dos laboratorios comparables durante dos cortes mensuales: uno con TurnoLab Esencial y otro con una planilla mejorada, que es la mejor alternativa barata que tienen.',
-      'Medimos cuatro cosas. Primero, prácticas realizadas por cada interrupción: TurnoLab tiene que recuperar más. Segundo, minutos del técnico: no puede trabajar más que con la planilla.',
-      'Tercero, cero confirmaciones sobre un turno ocupado: una sola nos obliga a revisar el motor. Y cuarto, menos del diez por ciento de los pedidos en revisión humana. Si TurnoLab falla en cualquiera de las dos primeras, la recomendación es la planilla mejorada, y lo dejamos por escrito antes de empezar. Antes de arrancar, probamos las reglas en mesa con siete casos.',
+      '¿Cómo lo comprobamos? Con un piloto comparativo.',
+      'Dos laboratorios durante dos cortes mensuales: uno con TurnoLab Esencial y otro con una planilla mejorada, la mejor alternativa barata que tienen.',
+      'TurnoLab gana solo si recupera más prácticas por interrupción y si el técnico no trabaja más que con la planilla.',
+      'Y exige cero confirmaciones sobre un turno ocupado: una sola frena el piloto. Con menos del diez por ciento de los pedidos en revisión. Los criterios quedan por escrito antes de empezar.',
       'Para arrancar necesitamos tres cosas de ustedes: una exportación de prueba de la planilla, un buzón dedicado a reposiciones y la autorización para enviar avisos desde el correo institucional.',
     ],
     html: `
@@ -693,14 +726,14 @@ const slides: Slide[] = [
     act: 'El piloto',
     speaker: 'Fernandez',
     label: 'Próximas fases: crecer solo con evidencia',
-    dur: 61,
+    dur: 40,
     steps: ['Fase 1', 'Fase 2', 'Fase 3', 'Fase 4'],
     notes: [
       'Si el piloto gana, así crece.',
-      'Fase uno: TurnoLab Esencial en todos los laboratorios, con los indicadores publicados cada mes.',
-      'Fase dos: la plataforma completa, que suma el historial inalterable y la continuidad, cuando se sume otra institución que comparta su costo, o cuando su volumen se multiplique por cuatro. Con tres réplicas atiende hasta trescientos sesenta usuarios simultáneos.',
-      'Fase tres: la lectura de correos con IA, solo si en la prueba supera a la plantilla.',
-      'Y fase cuatro: la guía de tres pasos para el estudiante, que se queda solo si sube la práctica lograda al primer intento. Sensores, realidad aumentada y virtual quedan afuera. Cada fase tiene una condición de entrada medible, y la decisión de avanzar es siempre de ustedes, con los indicadores en la mano.',
+      'Fase uno: Esencial en todos los laboratorios, con los indicadores publicados cada mes.',
+      'Fase dos: la plataforma completa, cuando se sume otra institución que comparta su costo o su volumen se multiplique por cuatro.',
+      'Fase tres: la lectura de correos con IA, solo si le gana a la plantilla.',
+      'Y fase cuatro: la guía de tres pasos, si sube la práctica lograda al primer intento. Cada fase tiene una condición medible, y la decisión de avanzar es siempre de ustedes.',
     ],
     html: `
       <div class="narrow wide">
@@ -723,11 +756,11 @@ const slides: Slide[] = [
     act: 'El piloto',
     speaker: 'Fernandez',
     label: 'Una decisión hoy: aprobar el piloto',
-    dur: 54,
+    dur: 45,
     steps: ['Dos laboratorios, dos cortes, sus números', 'Si no supera a la planilla, no se cobra', '¿Aprobamos el piloto?'],
     notes: [
       'Vuelvo a la estudiante del principio, la que no sabía si su práctica existió.',
-      'No les pedimos que compren un sistema. Es una decisión chica, reversible y medible: dos laboratorios y dos cortes para averiguar, con sus propios números, si TurnoLab recupera más prácticas que una planilla bien hecha. Noventa días, como mucho seiscientos setenta y cinco dólares más la puesta en marcha, sin servidores nuevos y con la salida asegurada.',
+      'No les pedimos que compren un sistema. Es una decisión chica, reversible y medible: dos laboratorios y dos cortes para averiguar, con sus propios números, si TurnoLab recupera más prácticas que una planilla bien hecha.',
       'Y si no supera a la planilla, se lo vamos a decir nosotros, y no cobramos el producto. Secretaría Académica, jefatura de laboratorios, área de TI: necesitamos hoy su aprobación para pedir la exportación de prueba y empezar.',
       'Somos Hilván. Cada turno, un solo hilo. (Pausa de tres segundos.) ¿Aprobamos el piloto?',
     ],

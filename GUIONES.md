@@ -4,10 +4,10 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 
 | Orador | Tiempo |
 |---|---|
-| Ghisoni | 7:46 |
-| Ferreyra | 8:35 |
-| Fernandez | 8:25 |
-| **Total** | **24:46** |
+| Ghisoni | 7:33 |
+| Ferreyra | 8:18 |
+| Fernandez | 9:41 |
+| **Total** | **25:32** |
 
 ## Ghisoni
 
@@ -55,12 +55,12 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 3. El técnico no aprende un sistema nuevo. Sigue asignando turnos en su planilla, como hoy, y copia un código por pedido: un gesto de medio minuto, estimado.
 4. La confirmación la hace TurnoLab, pero solo cuando coinciden tres cosas: el código, el legajo y que el turno esté libre. Si algo no coincide, no adivina: espera o deriva a una persona.
 
-### 07 · Una guía de tres pasos, no un visor (1:05)
+### 07 · Una guía de tres pasos, no un visor (0:52)
 
-1. Una pregunta que siempre aparece: ¿y si le damos al estudiante algo inmersivo, realidad aumentada o virtual?
-2. Comparamos cuatro formas de acompañarlo: un video corto, una guía en la página, realidad aumentada y realidad virtual. Van de menor a mayor costo, y de menor a mayor exigencia de equipos.
-3. La realidad virtual exige visores que hoy no tienen, y no resuelve nada: la práctica ya es remota y simular el laboratorio no la reemplaza. La aumentada necesita una cámara y un objeto delante, y el estudiante está lejos del equipo. Y un video pesa demasiado para conexiones que fallan.
-4. Lo que sí sirve es una guía 2D de tres pasos, liviana para conexiones que fallan: antes del turno, probar la conexión; si se corta, avisar con su código; después, contestar si terminó. No la mezclamos con el piloto: entra después, y se queda solo si sube la proporción de prácticas logradas al primer intento. (Pausa. Entrega el clicker.) Hasta acá, el porqué y el qué. Mateo les va a mostrar cómo viaja un pedido por dentro, y qué pasa cuando algo falla.
+1. ¿Y si le damos al estudiante algo inmersivo, realidad aumentada o virtual?
+2. Comparamos cuatro formas de acompañarlo, de menor a mayor costo: un video corto, una guía en la página, realidad aumentada y realidad virtual.
+3. La virtual exige visores que no tienen, y simular el laboratorio no reemplaza la práctica. La aumentada necesita al estudiante delante del equipo, y está lejos.
+4. Alcanza con una guía 2D de tres pasos: probar la conexión antes del turno, avisar con su código si se corta y contestar si terminó. Entra después del piloto, y se queda solo si sube la práctica lograda al primer intento. (Pausa. Entrega el clicker.) Mateo les va a mostrar cómo viaja un pedido por dentro.
 
 ## Ferreyra
 
@@ -73,13 +73,13 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 5. Ahí trabajan cinco reglas, siempre en el mismo orden. Si todo coincide, el pedido pasa a confirmado y la estudiante recibe el aviso.
 6. Y cuando la práctica figura realizada en la planilla, el turno original se cierra como repuesto. Una sola escritura del técnico, y a la mañana siguiente todos ven el mismo estado.
 
-### 09 · Cuando algo falla, nada se confirma solo (1:00)
+### 09 · Cuando algo falla, nada se confirma solo (0:43)
 
-1. Ahora, lo que le importa a cualquier responsable de tecnología: ¿qué pasa cuando algo sale mal?
-2. Si la red de la estudiante se corta al enviar, reintenta y el pedido no se duplica, porque cada pedido tiene su identificador.
-3. Si la exportación llega incompleta, entra en cuarentena y rige la del día anterior. Nadie queda confirmado sobre un dato roto.
-4. Si otro estudiante ya ocupa ese equipo en ese horario, el pedido va a revisión humana, con prioridad.
-5. Y si la práctica repuesta se vuelve a cortar, no repetimos lo mismo: la jefatura elige otra condición, como otro horario o una conexión del campus. (Pausa.) Fíjense en el patrón: ante la duda, TurnoLab espera o deriva. Nunca rechaza solo, y nunca muestra un éxito que no pudo verificar.
+1. ¿Y cuando algo sale mal?
+2. Si la red de la estudiante se corta al enviar, reintenta y el pedido no se duplica.
+3. Si la exportación llega incompleta, no se procesa: rige la del día anterior.
+4. Si el turno ya está ocupado, el pedido va a revisión humana, con prioridad.
+5. Y si la práctica repuesta se vuelve a cortar, la jefatura elige otra condición, como otro horario o una conexión del campus. (Pausa.) Ante la duda, TurnoLab espera o deriva: nunca muestra un éxito que no pudo verificar. En un rato lo van a ver funcionando.
 
 ### 10 · Nube gestionada: nada que operar en casa (1:00)
 
@@ -121,66 +121,75 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 1. ¿Desde dónde se usa? Separamos tres preguntas: quién es, lo dice la cuenta institucional; qué puede hacer, lo dice su rol; y desde dónde entra.
 2. El estudiante entra desde cualquier celular o computadora y ve solo su pedido. El técnico aprueba, rechaza y lee el buzón solo desde la PC del laboratorio, con segundo factor. Desde su celular ve la cola, sin legajos ni correos.
 3. No les proponemos gestionar los teléfonos de los estudiantes: es invasivo, y se paga por cada dispositivo, todos los meses; con unas decenas de teléfonos ya costaría más que todo Esencial. Nuestro costo en dispositivos es cero.
-4. Y si el técnico pierde el celular con la sesión abierta: TI cierra las sesiones, se cambia la clave y el historial tiene que mostrar cero acciones después de la hora del aviso. En ese celular no había legajos. (Pausa. Entrega el clicker.) Nicolás les va a mostrar cómo se cuidan los datos, cuánto cuesta y qué les pedimos hoy.
+4. Y si el técnico pierde el celular con la sesión abierta: TI cierra las sesiones, se cambia la clave y el historial tiene que mostrar cero acciones después de la hora del aviso. En ese celular no había legajos. (Pausa. Entrega el clicker.) Nicolás les va a mostrar todo esto funcionando, y después cuánto cuesta y qué les pedimos hoy.
 
 ## Fernandez
 
-### 16 · Datos mínimos, control máximo (1:08)
+### 16 · Demostración: las reglas, funcionando (2:15)
 
-1. Gracias, Mateo. Antes del costo, los datos.
+1. Gracias, Mateo. Antes de los números, les muestro las reglas funcionando, con datos ficticios. (Pasar a la pestaña del MVP, abierto desde el archivo local, con «Reiniciar demo» ya apretado y P-14 apagada en Jefatura. Si algo no responde en diez segundos, seguir con el video o dejarlo para las preguntas.)
+2. Soy una estudiante y pido una reposición. (Estudiante › L-0977 › «Enviar pedido».) Me da un código y me dice «recibido», no «confirmado». (Tocar «Reenviar».) Si lo mando de nuevo, no se duplica.
+3. Su reposición anterior no figura realizada, así que TurnoLab le pregunta. (Tocar «No, se cortó».) Es un segundo corte: no repetimos lo mismo, decide la jefatura.
+4. Ahora, el técnico del Laboratorio 3 carga su planilla. (Técnico › Laboratorio 3 › «Usar» la planilla del día 2 › Procesar.) Se acepta, y los dos pedidos que estaban en revisión se confirman solos: corrigió su planilla, no tocó TurnoLab.
+5. En el Laboratorio 2 la exportación llega cortada. (Laboratorio 2 › «Usar» la planilla cortada › Procesar.) Se rechaza entera y rige la de ayer.
+6. Y la jefatura ve todo sin abrir la planilla. (Jefatura › «Correr la prueba».) Es la prueba de mesa que les pedimos antes del piloto: siete de siete. (Volver al mazo.) Esto no es lo que instalamos: el piloto es Esencial, estas mismas reglas sobre su planilla.
+
+### 17 · Datos mínimos, control máximo (1:08)
+
+1. Lo que acaban de ver guarda muy poco. Antes del costo, los datos.
 2. TurnoLab guarda lo mínimo: legajo, turno, equipo, fechas y estados. Nunca nombre, documento ni el motivo del corte. Y esos datos se borran al cerrar el período de reclamos.
 3. Sus datos quedan en su propio espacio, con la identidad verificada desde el correo institucional, nunca desde el navegador. Y el proveedor de nube tiene que presentar certificaciones de seguridad y permitir elegir la región de los datos.
 4. Si deciden irse, se llevan todo en una exportación estándar, con noventa días de resguardo, y vuelven a planilla y correo.
 5. Y hay tres niveles de freno: el técnico pausa su laboratorio, nosotros apagamos la IA o los avisos, y la Secretaría suspende todas las confirmaciones. Ningún freno confirma ni rechaza a nadie: deja todo esperando. El gobierno queda en sus manos.
 
-### 17 · Dos caminos, dos costos mensuales (1:07)
+### 18 · Dos caminos, dos costos mensuales (1:07)
 
 1. Ahora, los números. Les mostramos dos caminos, los dos con su costo total mensual, incluidas las horas del técnico, que es lo que muchas propuestas esconden. Valuamos esas horas a veinticinco dólares, sobre un escenario base de trescientos pedidos por mes.
 2. Camino uno: TurnoLab Esencial. Las mismas reglas, montadas sobre el formulario y la planilla que la universidad ya usa, sin plataforma propia. Cinco horas del técnico y cuatro de soporte: doscientos veinticinco dólares por mes.
 3. Camino dos: la plataforma completa. Setecientos cincuenta de servicio, con su operación incluida, más diez horas del técnico: mil dólares por mes.
 4. La diferencia es de más de cuatro veces. Esencial resigna el historial inalterable y la continuidad ante caídas, pero conserva lo que genera valor: el código único, la confirmación por coincidencia y la detección de turnos sin cierre. Para arrancar, les recomendamos Esencial.
 
-### 18 · Cuánto tiene que ahorrar para pagarse (1:05)
+### 19 · Cuánto tiene que ahorrar para pagarse (1:05)
 
 1. ¿Cuánto tiene que ahorrar TurnoLab para pagarse? No les damos un ROI: sin un beneficio medido, cualquier porcentaje sería inventado. Les damos su punto de equilibrio.
 2. La cuenta es simple: el costo mensual, pasado a minutos del técnico a veinticinco dólares la hora, dividido por los pedidos del mes.
 3. Con trescientos pedidos, Esencial se paga si evita un minuto y ocho décimas por pedido. La plataforma completa necesitaría ocho.
 4. Y el escenario adverso: con la mitad de los pedidos, Esencial pide tres coma seis minutos. La plataforma pide dieciséis, más de lo que lleva cargar un pedido a mano, que son cinco. Por eso hoy no les recomendamos la plataforma. El ROI se calcula al final del piloto, con los minutos medidos.
 
-### 19 · La decisión en una página (1:08)
+### 20 · La decisión en una página (1:06)
 
 1. Si tuvieran que llevarse una sola diapositiva, es esta.
-2. Inversión inicial: no hay licencias ni servidores nuevos, porque Esencial corre sobre herramientas que ya tienen. La puesta en marcha, el armado a su medida y la capacitación del técnico, se cotiza con el alcance del piloto. Hoy no les damos un número que no podamos sostener.
+2. Inversión inicial: no hay licencias ni servidores nuevos. La puesta en marcha, el armado a su medida y la capacitación del técnico, se cotiza con el alcance del piloto.
 3. Costo recurrente: doscientos veinticinco dólares por mes en el escenario base. Para empatarlo, TurnoLab tiene que evitar menos de dos minutos de trabajo por pedido.
-4. Qué compran: las reglas configuradas a su operación, el código único, la detección de duplicados, la confirmación por coincidencia, los indicadores con dueño y cuatro horas de soporte por mes.
+4. Qué compran: las reglas configuradas a su operación, los indicadores con dueño y cuatro horas de soporte por mes.
 5. Y cómo se controla el riesgo: si en el piloto no recupera más prácticas que una planilla bien hecha, o le da más trabajo al técnico, les recomendamos la planilla y no cobramos el producto. Un dato más: los ajustes de prioridad y conciliación pueden sumar hasta ciento setenta y cinco minutos de técnico por mes, y el piloto también los mide.
 
-### 20 · 90 días: validar, pilotear, decidir (1:00)
+### 21 · 90 días: validar, pilotear, decidir (0:44)
 
 1. Lo que les proponemos financiar no es un producto: son noventa días.
-2. Del día uno al treinta, validamos: una exportación de prueba de la planilla, el armado de Esencial a su medida y una prueba de mesa con siete casos, que tiene que dar siete de siete. Si su planilla no admite fórmulas ni permisos por hoja, se lo decimos ahí y les entregamos la planilla mejorada.
-3. Del treinta y uno al noventa, el piloto: dos cortes mensuales, un laboratorio con Esencial y otro con la planilla mejorada. Si aparece una sola confirmación sobre un turno ocupado, se frena y revisamos el motor.
-4. El día noventa decide la Secretaría Académica, con los números del piloto. Si TurnoLab no recupera más prácticas o el técnico trabaja más, les recomendamos la planilla y no cobramos el producto. El piloto cuesta, como mucho, seiscientos setenta y cinco dólares, más la puesta en marcha.
+2. Del día uno al treinta, validamos: una exportación de prueba, el armado de Esencial a su medida y la prueba de mesa que acaban de ver, siete de siete, ahora sobre su planilla. Si su planilla no admite fórmulas, se lo decimos ahí.
+3. Del treinta y uno al noventa, el piloto, que les cuento en un momento.
+4. Y el día noventa decide la Secretaría Académica, con sus números. El piloto cuesta, como mucho, seiscientos setenta y cinco dólares, más la puesta en marcha.
 
-### 21 · Piloto: dos laboratorios, dos cortes (1:02)
+### 22 · Piloto: dos laboratorios, dos cortes (0:51)
 
-1. ¿Cómo lo comprobamos? Con un piloto comparativo y honesto.
-2. Dos laboratorios comparables durante dos cortes mensuales: uno con TurnoLab Esencial y otro con una planilla mejorada, que es la mejor alternativa barata que tienen.
-3. Medimos cuatro cosas. Primero, prácticas realizadas por cada interrupción: TurnoLab tiene que recuperar más. Segundo, minutos del técnico: no puede trabajar más que con la planilla.
-4. Tercero, cero confirmaciones sobre un turno ocupado: una sola nos obliga a revisar el motor. Y cuarto, menos del diez por ciento de los pedidos en revisión humana. Si TurnoLab falla en cualquiera de las dos primeras, la recomendación es la planilla mejorada, y lo dejamos por escrito antes de empezar. Antes de arrancar, probamos las reglas en mesa con siete casos.
+1. ¿Cómo lo comprobamos? Con un piloto comparativo.
+2. Dos laboratorios durante dos cortes mensuales: uno con TurnoLab Esencial y otro con una planilla mejorada, la mejor alternativa barata que tienen.
+3. TurnoLab gana solo si recupera más prácticas por interrupción y si el técnico no trabaja más que con la planilla.
+4. Y exige cero confirmaciones sobre un turno ocupado: una sola frena el piloto. Con menos del diez por ciento de los pedidos en revisión. Los criterios quedan por escrito antes de empezar.
 5. Para arrancar necesitamos tres cosas de ustedes: una exportación de prueba de la planilla, un buzón dedicado a reposiciones y la autorización para enviar avisos desde el correo institucional.
 
-### 22 · Próximas fases: crecer solo con evidencia (1:01)
+### 23 · Próximas fases: crecer solo con evidencia (0:40)
 
 1. Si el piloto gana, así crece.
-2. Fase uno: TurnoLab Esencial en todos los laboratorios, con los indicadores publicados cada mes.
-3. Fase dos: la plataforma completa, que suma el historial inalterable y la continuidad, cuando se sume otra institución que comparta su costo, o cuando su volumen se multiplique por cuatro. Con tres réplicas atiende hasta trescientos sesenta usuarios simultáneos.
-4. Fase tres: la lectura de correos con IA, solo si en la prueba supera a la plantilla.
-5. Y fase cuatro: la guía de tres pasos para el estudiante, que se queda solo si sube la práctica lograda al primer intento. Sensores, realidad aumentada y virtual quedan afuera. Cada fase tiene una condición de entrada medible, y la decisión de avanzar es siempre de ustedes, con los indicadores en la mano.
+2. Fase uno: Esencial en todos los laboratorios, con los indicadores publicados cada mes.
+3. Fase dos: la plataforma completa, cuando se sume otra institución que comparta su costo o su volumen se multiplique por cuatro.
+4. Fase tres: la lectura de correos con IA, solo si le gana a la plantilla.
+5. Y fase cuatro: la guía de tres pasos, si sube la práctica lograda al primer intento. Cada fase tiene una condición medible, y la decisión de avanzar es siempre de ustedes.
 
-### 23 · Una decisión hoy: aprobar el piloto (0:54)
+### 24 · Una decisión hoy: aprobar el piloto (0:45)
 
 1. Vuelvo a la estudiante del principio, la que no sabía si su práctica existió.
-2. No les pedimos que compren un sistema. Es una decisión chica, reversible y medible: dos laboratorios y dos cortes para averiguar, con sus propios números, si TurnoLab recupera más prácticas que una planilla bien hecha. Noventa días, como mucho seiscientos setenta y cinco dólares más la puesta en marcha, sin servidores nuevos y con la salida asegurada.
+2. No les pedimos que compren un sistema. Es una decisión chica, reversible y medible: dos laboratorios y dos cortes para averiguar, con sus propios números, si TurnoLab recupera más prácticas que una planilla bien hecha.
 3. Y si no supera a la planilla, se lo vamos a decir nosotros, y no cobramos el producto. Secretaría Académica, jefatura de laboratorios, área de TI: necesitamos hoy su aprobación para pedir la exportación de prueba y empezar.
 4. Somos Hilván. Cada turno, un solo hilo. (Pausa de tres segundos.) ¿Aprobamos el piloto?
