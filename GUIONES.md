@@ -193,3 +193,31 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 2. No les pedimos que compren un sistema. Es una decisión chica, reversible y medible: dos laboratorios y dos cortes para averiguar, con sus propios números, si TurnoLab recupera más prácticas que una planilla bien hecha.
 3. Y si no supera a la planilla, se lo vamos a decir nosotros, y no cobramos el producto. Secretaría Académica, jefatura de laboratorios, área de TI: necesitamos hoy su aprobación para pedir la exportación de prueba y empezar.
 4. Somos Hilván. Cada turno, un solo hilo. (Pausa de tres segundos.) ¿Aprobamos el piloto?
+
+## Anexos
+
+No entran en el recorrido: se abren desde la lista del `/admin` o el mapa (tecla G) si preguntan. Fin vuelve al último slide.
+
+### A1 · Las cinco reglas, en orden (Ferreyra · Q25, Q30, Q34)
+
+1. (Solo si preguntan: Q25, Q30 o Q34.) Son cinco reglas fijas, en orden, y gana la primera que se cumple. Si falta la planilla, espera; si el legajo no coincide o el turno está ocupado, deriva a una persona. Cada estado guarda la regla que lo produjo, y rechazar nunca es automático. (Volver: tecla Fin o la lista del /admin.)
+
+### A2 · Prácticas recuperadas, como rango (Ferreyra · Q22, Q23)
+
+1. (Solo si preguntan: Q22 o Q23.) No partimos de los pedidos, sino de la planilla: todo turno vencido sin realizado queda sin cierre y le preguntamos al estudiante. Quien no responde no desaparece: el piso lo cuenta como práctica perdida y el techo lo deja afuera, con la tasa de respuesta al lado. Y publicamos tres números juntos: reservas, prácticas recuperadas e intentos por práctica. Es una propuesta. (Volver: tecla Fin o la lista del /admin.)
+
+### A3 · Qué incluye el costo y qué no (Fernandez · Q08, Q10, Q11)
+
+1. (Solo si preguntan: Q08, Q10 u Q11.) Esencial: doscientos veinticinco por mes, ciento veinticinco del técnico y cien de soporte. Afuera queda la puesta en marcha, que cotizamos con el piloto. La plataforma: mil, más sesenta y cinco de continuidad. Compartida, el servicio cuesta novecientos treinta, sin cuota firme por institución. Y los ajustes pueden sumar hasta ciento setenta y cinco minutos del técnico, que el piloto mide. (Volver: tecla Fin o la lista del /admin.)
+
+### A4 · Si se cae algo o se pierde un dato (Ferreyra · Q31, Q32, Q33)
+
+1. (Solo si preguntan: Q31, Q32 u Q33.) Si cae una zona, entra el modo esencial y no se emiten confirmaciones nuevas. Si cae la base, vuelven a planilla y correo sin perder turnos. Si se pierde un registro, reprocesamos las exportaciones guardadas, y como contamos turnos y no filas, nada se cuenta dos veces. Y declaramos dos brechas: veinticinco minutos de datos contra diez, y cuarenta y tres para volver contra cuarenta. (Volver: tecla Fin o la lista del /admin.)
+
+### A5 · Quién va primero en la cola (Ferreyra · Q24)
+
+1. (Solo si preguntan: Q24.) Hoy van primero los conflictos, hasta dos por día y por técnico. Pero en los días pico hay dos coma veinticinco conflictos, y esos días son los de exámenes. Por eso proponemos vencimiento primero: quien vence en dos días hábiles o menos, después los conflictos, después el orden de llegada. La fecha solo ordena la cola: nunca confirma ni rechaza. (Volver: tecla Fin o la lista del /admin.)
+
+### A6 · La exportación diaria, no una API (Ferreyra · Q13, Q34, Q35)
+
+1. (Solo si preguntan: Q13, Q34 o Q35.) Los turnos viven en su planilla, así que leemos una exportación por día y no le pedimos a TI que construya integraciones. Trae una fila de cierre: si llega cortada, se rechaza entera. Procesarla lleva unos doce segundos. El dato puede tener hasta veinticuatro horas, y para un turno del mismo día hay una carga extra. Si mañana tienen una API, cambiamos el conector, no el producto. (Volver: tecla Fin o la lista del /admin.)
