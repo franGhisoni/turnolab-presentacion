@@ -127,7 +127,7 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 
 ### 16 · Demostración: las reglas, funcionando (2:15)
 
-1. Gracias, Mateo. Antes de los números, les muestro las reglas funcionando, con datos ficticios. (Alt+Tab a la ventana del MVP, nico84684.github.io/turnolab-mvp, abierta antes de empezar en la misma computadora que proyecta, con «Reiniciar demo» apretado y P-14 apagada en Jefatura. Si algo no responde en diez segundos, seguir con el video o dejarlo para las preguntas.)
+1. Gracias, Mateo. Antes de los números, les muestro las reglas funcionando, con datos ficticios. (Alt+Tab a la ventana del MVP, nico84684.github.io/turnolab-mvp, abierta antes de empezar en la misma computadora que proyecta: primero «Reiniciar demo», después P-14 apagada en Jefatura. Si algo no responde en diez segundos, seguir con el video o dejarlo para las preguntas.)
 2. Soy una estudiante y pido una reposición. (Estudiante › L-0977 › «Enviar pedido».) Me da un código y me dice «recibido», no «confirmado». (Tocar «Reenviar».) Si lo mando de nuevo, no se duplica.
 3. Su reposición anterior no figura realizada, así que TurnoLab le pregunta. (Tocar «No, se cortó».) Es un segundo corte: no repetimos lo mismo, decide la jefatura.
 4. Ahora, el técnico del Laboratorio 3 carga su planilla. (Técnico › Laboratorio 3 › «Usar» la planilla del día 2 › Procesar.) Se acepta, y los dos pedidos que estaban en revisión se confirman solos: corrigió su planilla, no tocó TurnoLab.
