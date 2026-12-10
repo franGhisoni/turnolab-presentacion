@@ -58,8 +58,8 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 ### 07 · Una guía de tres pasos, no un visor (1:05)
 
 1. Una pregunta que siempre aparece: ¿y si le damos al estudiante algo inmersivo, realidad aumentada o virtual?
-2. Comparamos cuatro formas de acompañarlo, con los costos de referencia de la cátedra para sesenta usuarios: un video corto, trescientos dólares; una guía en la página, novecientos; realidad aumentada, mil ochocientos; realidad virtual, cuatro mil quinientos.
-3. La realidad virtual cuesta lo mismo que veinte meses de Esencial, y no resuelve nada: la práctica ya es remota y simular el laboratorio no la reemplaza. La aumentada necesita un objeto delante, y el estudiante está lejos del equipo. Y ustedes no garantizan cámara ni visor.
+2. Comparamos cuatro formas de acompañarlo: un video corto, una guía en la página, realidad aumentada y realidad virtual. Van de menor a mayor costo, y de menor a mayor exigencia de equipos.
+3. La realidad virtual exige visores que hoy no tienen, y no resuelve nada: la práctica ya es remota y simular el laboratorio no la reemplaza. La aumentada necesita una cámara y un objeto delante, y el estudiante está lejos del equipo. Y un video pesa demasiado para conexiones que fallan.
 4. Lo que sí sirve es una guía 2D de tres pasos, liviana para conexiones que fallan: antes del turno, probar la conexión; si se corta, avisar con su código; después, contestar si terminó. No la mezclamos con el piloto: entra después, y se queda solo si sube la proporción de prácticas logradas al primer intento. (Pausa. Entrega el clicker.) Hasta acá, el porqué y el qué. Mateo les va a mostrar cómo viaja un pedido por dentro, y qué pasa cuando algo falla.
 
 ## Ferreyra
@@ -100,14 +100,14 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 1. ¿Qué van a poder medir?
 2. Tres indicadores, cada uno con un dueño. Prácticas recuperadas sobre turnos interrumpidos, para la Secretaría. Reposiciones realizadas en plazo, para el técnico. Y cobertura de las fuentes, para la jefatura: si un laboratorio no envió su planilla, el número no se publica. Preferimos un dato bloqueado a uno inflado.
 3. El indicador principal se publica como un rango, con piso y techo. Y no depende solo de quien reclama: TurnoLab detecta los turnos vencidos sin práctica realizada y le pregunta al estudiante qué pasó.
-4. También analizamos el proceso. En un caso de prueba, cuatro de los nueve días de espera los explicaba un conflicto de turno. Por eso los conflictos tienen prioridad, con un tope de dos por día. Y todo sin nombres: el modelo analítico no guarda el legajo.
+4. También analizamos el recorrido de los pedidos: donde más se espera es cuando dos estudiantes quedan sobre el mismo turno. Por eso los conflictos tienen prioridad, con un tope de dos por día. Y todo sin nombres: el modelo analítico no guarda el legajo.
 
 ### 13 · ¿Un sensor que detecte el corte? No hace falta (1:00)
 
-1. Para medir hay que saber qué turnos se cortaron. ¿Hace falta conectar un sensor a cada laboratorio?
-2. Lo comparamos. Un monitor de enlace por laboratorio cuesta unos mil ciento veintinueve dólares el primer año, con precios de referencia de la cátedra. La alternativa ya existe: su área de TI sabe cuándo cayó la red, y el técnico marca el turno como interrumpido solo con constancia. Cuesta cero, y unos veintiún minutos del técnico por corte.
-3. Y el monitor se cortaría con la misma red que queremos vigilar. Para que se pague, harían falta más de novecientos cortes. No se lo vamos a vender.
-4. Lo revisamos si TI no avisa los cortes, o si el técnico tarda más de lo que estimamos.
+1. Para medir hay que saber qué turnos se cortaron. ¿Hace falta conectar un sensor a cada equipo del laboratorio?
+2. Lo comparamos. Un sensor por equipo, solo en mantenimiento, costaría unos setenta y cinco dólares por mes, un tercio de Esencial, y el equipamiento ni siquiera está cotizado. La alternativa ya existe y cuesta cero: un turno vencido que no figura como realizado aparece al día siguiente en una lista, y le preguntamos al estudiante qué pasó. El técnico no registra nada nuevo.
+3. El sensor no cambiaría la decisión: solo la adelantaría un día. Y que una sesión se desconecte no prueba que la práctica se perdió, así que igual habría que preguntar. No se lo vamos a vender.
+4. Lo revisamos si en el piloto más de uno de cada cinco turnos sin cierre resulta ser un corte que nadie confirmó.
 
 ### 14 · Las reglas deciden, la IA solo propone (1:15)
 
@@ -120,7 +120,7 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 
 1. ¿Desde dónde se usa? Separamos tres preguntas: quién es, lo dice la cuenta institucional; qué puede hacer, lo dice su rol; y desde dónde entra.
 2. El estudiante entra desde cualquier celular o computadora y ve solo su pedido. El técnico aprueba, rechaza y lee el buzón solo desde la PC del laboratorio, con segundo factor. Desde su celular ve la cola, sin legajos ni correos.
-3. No les proponemos gestionar los teléfonos de los estudiantes: es invasivo, y a cuatro dólares por dispositivo, con cincuenta y siete equipos ya cuesta más que todo Esencial. Nuestro costo en dispositivos es cero.
+3. No les proponemos gestionar los teléfonos de los estudiantes: es invasivo, y se paga por cada dispositivo, todos los meses; con unas decenas de teléfonos ya costaría más que todo Esencial. Nuestro costo en dispositivos es cero.
 4. Y si el técnico pierde el celular con la sesión abierta: TI cierra las sesiones, se cambia la clave y el historial tiene que mostrar cero acciones después de la hora del aviso. En ese celular no había legajos. (Pausa. Entrega el clicker.) Nicolás les va a mostrar cómo se cuidan los datos, cuánto cuesta y qué les pedimos hoy.
 
 ## Fernandez
@@ -174,9 +174,9 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 
 1. Si el piloto gana, así crece.
 2. Fase uno: TurnoLab Esencial en todos los laboratorios, con los indicadores publicados cada mes.
-3. Fase dos: la plataforma completa, que suma el historial inalterable y la continuidad, cuando el volumen y los indicadores lo justifiquen. Con tres réplicas atiende hasta trescientos sesenta usuarios simultáneos.
+3. Fase dos: la plataforma completa, que suma el historial inalterable y la continuidad, cuando se sume otra institución que comparta su costo, o cuando su volumen se multiplique por cuatro. Con tres réplicas atiende hasta trescientos sesenta usuarios simultáneos.
 4. Fase tres: la lectura de correos con IA, solo si en la prueba supera a la plantilla.
-5. Y fase cuatro: la guía de tres pasos para el estudiante, que se queda solo si sube la práctica lograda al primer intento. Sensores, realidad aumentada y virtual quedan afuera. Cada fase tiene una condición de entrada medible, y la decisión de avanzar es siempre de ustedes, con los indicadores en la mano. (Si preguntan: en la ficha H16, la plataforma se financia recién con una segunda institución comprometida por escrito.)
+5. Y fase cuatro: la guía de tres pasos para el estudiante, que se queda solo si sube la práctica lograda al primer intento. Sensores, realidad aumentada y virtual quedan afuera. Cada fase tiene una condición de entrada medible, y la decisión de avanzar es siempre de ustedes, con los indicadores en la mano.
 
 ### 23 · Una decisión hoy: aprobar el piloto (0:54)
 

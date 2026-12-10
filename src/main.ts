@@ -53,7 +53,7 @@ stage.innerHTML = `
   <div class="blackout" hidden>
     <div class="blackout-in">
       <div class="brand"><i></i>Hilván</div>
-      <p>Pausa · Preguntas del jurado</p>
+      <p>Pausa · Preguntas</p>
       <small>Presioná <b>B</b> o tocá la pantalla para volver</small>
     </div>
   </div>

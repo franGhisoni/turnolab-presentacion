@@ -86,7 +86,7 @@ const slides: Slide[] = [
         <div data-s="4"><small>Servicio</small><b>Crítico</b></div>
         <div data-s="4"><small>Madurez digital</small><b>Baja</b></div>
       </div>
-      <p class="facts-tag" data-s="1">${tag('DATO CSV')} lo que sabemos de su universidad por el dato.</p>
+      <p class="facts-tag" data-s="1">${tag('Punto de partida')} lo que confirmamos con ustedes el primer día.</p>
       <p class="note roles" data-s="4"><b>Compra:</b> Secretaría Académica · <b>Impulsa:</b> jefatura de laboratorios · <b>TI:</b> ningún sistema nuevo que operar</p>`,
     scene: (k) => ({ f: 'anchor', cam: [1.2 + k * 0.2, 0.1, 13.2], look: [2.2, 0, 0] }),
   },
@@ -116,7 +116,7 @@ const slides: Slide[] = [
           <li data-s="3" class="t-red"><b>Un corte no deja registro</b>Nadie puede decir si la práctica se hizo ni cuándo se repone.</li>
         </ol>
         <p class="bigquote small" data-s="4" data-a="words">Sin estado único, <em>no hay certeza.</em></p>
-        <p class="note slim" data-s="4">${tag('HIPÓTESIS')} la que vamos a comprobar con ustedes.</p>
+        <p class="note slim" data-s="4">${tag('A comprobar')} con ustedes, en el piloto.</p>
       </div>`,
     scene: (k) => ({ f: 'sheet', k: k >= 3 ? 1 : 0, cam: [0.8, 0.3, 14.2], look: [2.4, 0, 0] }),
   },
@@ -224,11 +224,11 @@ const slides: Slide[] = [
     speaker: 'Ghisoni',
     label: 'Una guía de tres pasos, no un visor',
     dur: 65,
-    steps: ['Cuatro formas de acompañar', 'La VR cuesta 20 meses', 'La guía, en tres pasos'],
+    steps: ['Cuatro formas de acompañar', 'Lo que exige cada una', 'La guía, en tres pasos'],
     notes: [
       'Una pregunta que siempre aparece: ¿y si le damos al estudiante algo inmersivo, realidad aumentada o virtual?',
-      'Comparamos cuatro formas de acompañarlo, con los costos de referencia de la cátedra para sesenta usuarios: un video corto, trescientos dólares; una guía en la página, novecientos; realidad aumentada, mil ochocientos; realidad virtual, cuatro mil quinientos.',
-      'La realidad virtual cuesta lo mismo que veinte meses de Esencial, y no resuelve nada: la práctica ya es remota y simular el laboratorio no la reemplaza. La aumentada necesita un objeto delante, y el estudiante está lejos del equipo. Y ustedes no garantizan cámara ni visor.',
+      'Comparamos cuatro formas de acompañarlo: un video corto, una guía en la página, realidad aumentada y realidad virtual. Van de menor a mayor costo, y de menor a mayor exigencia de equipos.',
+      'La realidad virtual exige visores que hoy no tienen, y no resuelve nada: la práctica ya es remota y simular el laboratorio no la reemplaza. La aumentada necesita una cámara y un objeto delante, y el estudiante está lejos del equipo. Y un video pesa demasiado para conexiones que fallan.',
       'Lo que sí sirve es una guía 2D de tres pasos, liviana para conexiones que fallan: antes del turno, probar la conexión; si se corta, avisar con su código; después, contestar si terminó. No la mezclamos con el piloto: entra después, y se queda solo si sube la proporción de prácticas logradas al primer intento. (Pausa. Entrega el clicker.) Hasta acá, el porqué y el qué. Mateo les va a mostrar cómo viaja un pedido por dentro, y qué pasa cuando algo falla.',
     ],
     html: `
@@ -236,13 +236,13 @@ const slides: Slide[] = [
         ${head(0, 'Experiencia del estudiante')}
         ${title('Una guía de tres pasos.<br>No un visor.')}
         <div class="bars2 compact">
-          <div data-s="1"><small>Video corto</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 6.1"></i></span>${count(300, { pre: 'USD ', s: 1 })}</div>
-          <div data-s="1" class="pickrow"><small>Guía 2D</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 18.2"></i></span>${count(900, { pre: 'USD ', s: 1 })}</div>
-          <div data-s="1"><small>Realidad aumentada</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 36.4"></i></span>${count(1800, { pre: 'USD ', s: 1 })}</div>
-          <div data-s="1" class="badrow"><small>Realidad virtual</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 91"></i></span>${count(4500, { pre: 'USD ', s: 1 })}</div>
+          <div data-s="1"><small>Video corto</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 6.1"></i></span><span class="num req">Ancho de banda</span></div>
+          <div data-s="1" class="pickrow"><small>Guía 2D</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 18.2"></i></span><span class="num req">Un navegador</span></div>
+          <div data-s="1"><small>Realidad aumentada</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 36.4"></i></span><span class="num req">Cámara y equipo</span></div>
+          <div data-s="1" class="badrow"><small>Realidad virtual</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 91"></i></span><span class="num req">Visores</span></div>
         </div>
-        <p class="note slim" data-s="1">60 usuarios ${tag('DATO DIDÁCTICO')}</p>
-        <p class="note slim" data-s="2"><b>La VR cuesta 20 meses de Esencial.</b> La práctica ya es remota: simular el laboratorio no la reemplaza.</p>
+        <p class="note slim" data-s="1">${tag('Costo relativo')} de menor a mayor, con lo que exige cada una.</p>
+        <p class="note slim" data-s="2"><b>La VR exige visores que hoy no tienen.</b> La práctica ya es remota: simular el laboratorio no la reemplaza.</p>
       </div>
       <div class="chain steps3" data-s="3" data-a="list">
         <span>1 · Antes<small>probar mi conexión</small></span><i></i><span>2 · Si se corta<small>avisar con mi código</small></span><i></i><span>3 · Después<small>¿terminaste la práctica?</small></span>
@@ -393,7 +393,7 @@ const slides: Slide[] = [
       '¿Qué van a poder medir?',
       'Tres indicadores, cada uno con un dueño. Prácticas recuperadas sobre turnos interrumpidos, para la Secretaría. Reposiciones realizadas en plazo, para el técnico. Y cobertura de las fuentes, para la jefatura: si un laboratorio no envió su planilla, el número no se publica. Preferimos un dato bloqueado a uno inflado.',
       'El indicador principal se publica como un rango, con piso y techo. Y no depende solo de quien reclama: TurnoLab detecta los turnos vencidos sin práctica realizada y le pregunta al estudiante qué pasó.',
-      'También analizamos el proceso. En un caso de prueba, cuatro de los nueve días de espera los explicaba un conflicto de turno. Por eso los conflictos tienen prioridad, con un tope de dos por día. Y todo sin nombres: el modelo analítico no guarda el legajo.',
+      'También analizamos el recorrido de los pedidos: donde más se espera es cuando dos estudiantes quedan sobre el mismo turno. Por eso los conflictos tienen prioridad, con un tope de dos por día. Y todo sin nombres: el modelo analítico no guarda el legajo.',
     ],
     html: `
       <div class="narrow wide">
@@ -406,10 +406,10 @@ const slides: Slide[] = [
         </div>
         <p class="note slim" data-s="1"><b>Sin 100 % de cobertura, no se publica.</b> Mejor un dato bloqueado que uno inflado.</p>
         <div class="ranges" data-s="2">
-          <div class="tot"><small>Prácticas recuperadas</small><span class="rtrack"><i style="--a: 52.5; --b: 75"></i></span><b>piso 52,5 – techo 75 %</b></div>
-          <p class="range-cap">${tag('FICTICIO')} Los turnos vencidos sin práctica se detectan solos: no depende de quien reclama.</p>
+          <div class="tot"><small>Prácticas recuperadas</small><span class="rtrack"><i style="--a: 52.5; --b: 75"></i></span><b>piso y techo</b></div>
+          <p class="range-cap">${tag('Ilustrativo')} Los turnos vencidos sin práctica se detectan solos: no depende de quien reclama.</p>
         </div>
-        <p class="note slim" data-s="3"><b>4 de 9 días de espera: un conflicto de turno.</b> Los conflictos van primero, tope de 2 por día. Sin nombres: el análisis no guarda el legajo.</p>
+        <p class="note slim" data-s="3"><b>Donde más se espera: en un conflicto de turno.</b> Los conflictos van primero, tope de 2 por día. Sin nombres: el análisis no guarda el legajo.</p>
       </div>`,
     scene: (k) => ({ f: 'matrix', k: Math.min(k, 2), cam: [1.5, 0.1, 13.6], look: [2.6, -0.2, 0] }),
   },
@@ -421,24 +421,24 @@ const slides: Slide[] = [
     speaker: 'Ferreyra',
     label: '¿Un sensor que detecte el corte? No hace falta',
     dur: 60,
-    steps: ['Monitor contra aviso', 'Cuándo se pagaría', 'Cuándo lo revisamos'],
+    steps: ['Sensor contra lista', 'Qué cambiaría', 'Cuándo lo revisamos'],
     notes: [
-      'Para medir hay que saber qué turnos se cortaron. ¿Hace falta conectar un sensor a cada laboratorio?',
-      'Lo comparamos. Un monitor de enlace por laboratorio cuesta unos mil ciento veintinueve dólares el primer año, con precios de referencia de la cátedra. La alternativa ya existe: su área de TI sabe cuándo cayó la red, y el técnico marca el turno como interrumpido solo con constancia. Cuesta cero, y unos veintiún minutos del técnico por corte.',
-      'Y el monitor se cortaría con la misma red que queremos vigilar. Para que se pague, harían falta más de novecientos cortes. No se lo vamos a vender.',
-      'Lo revisamos si TI no avisa los cortes, o si el técnico tarda más de lo que estimamos.',
+      'Para medir hay que saber qué turnos se cortaron. ¿Hace falta conectar un sensor a cada equipo del laboratorio?',
+      'Lo comparamos. Un sensor por equipo, solo en mantenimiento, costaría unos setenta y cinco dólares por mes, un tercio de Esencial, y el equipamiento ni siquiera está cotizado. La alternativa ya existe y cuesta cero: un turno vencido que no figura como realizado aparece al día siguiente en una lista, y le preguntamos al estudiante qué pasó. El técnico no registra nada nuevo.',
+      'El sensor no cambiaría la decisión: solo la adelantaría un día. Y que una sesión se desconecte no prueba que la práctica se perdió, así que igual habría que preguntar. No se lo vamos a vender.',
+      'Lo revisamos si en el piloto más de uno de cada cinco turnos sin cierre resulta ser un corte que nadie confirmó.',
     ],
     html: `
       <div class="narrow wide">
         ${head(0, 'Sensores')}
-        ${title('¿Un sensor por laboratorio?<br>No hace falta.')}
+        ${title('¿Un sensor por equipo?<br>No hace falta.')}
         <div class="hours" data-s="1" data-a="list">
-          <div class="off"><small>Monitor por laboratorio</small>${count(1129, { pre: 'USD ' })}<span>primer año, 3 laboratorios</span></div>
-          <div class="on"><small>Aviso de TI + marca del técnico</small>${count(0, { pre: 'USD ' })}<span>unos 21 min del técnico por corte</span></div>
-          <p>${tag('DATO DIDÁCTICO')} TI ya sabe cuándo cayó la red. El monitor se cortaría con ella.</p>
+          <div class="off"><small>Sensor por equipo</small>${count(75, { pre: 'USD ' })}<span>${tag('Estimado')} por mes, solo mantenimiento</span></div>
+          <div class="on"><small>Lista de turnos sin cierre</small>${count(0, { pre: 'USD ' })}<span>ya existe: le preguntamos al estudiante</span></div>
+          <p>Y una desconexión no prueba que la práctica se perdió.</p>
         </div>
-        <p class="note slim" data-s="2"><b>Para pagarse, harían falta más de 900 cortes.</b> No se lo vendemos.</p>
-        <p class="note slim" data-s="3">Lo revisamos si TI no avisa los cortes o si el técnico tarda más de lo estimado.</p>
+        <p class="note slim" data-s="2"><b>El sensor solo adelantaría un día la misma decisión.</b> No se lo vendemos.</p>
+        <p class="note slim" data-s="3">Lo revisamos si más de 1 de cada 5 turnos sin cierre es un corte que nadie confirmó.</p>
       </div>`,
     scene: (k) => ({
       f: 'haze',
@@ -487,7 +487,7 @@ const slides: Slide[] = [
     notes: [
       '¿Desde dónde se usa? Separamos tres preguntas: quién es, lo dice la cuenta institucional; qué puede hacer, lo dice su rol; y desde dónde entra.',
       'El estudiante entra desde cualquier celular o computadora y ve solo su pedido. El técnico aprueba, rechaza y lee el buzón solo desde la PC del laboratorio, con segundo factor. Desde su celular ve la cola, sin legajos ni correos.',
-      'No les proponemos gestionar los teléfonos de los estudiantes: es invasivo, y a cuatro dólares por dispositivo, con cincuenta y siete equipos ya cuesta más que todo Esencial. Nuestro costo en dispositivos es cero.',
+      'No les proponemos gestionar los teléfonos de los estudiantes: es invasivo, y se paga por cada dispositivo, todos los meses; con unas decenas de teléfonos ya costaría más que todo Esencial. Nuestro costo en dispositivos es cero.',
       'Y si el técnico pierde el celular con la sesión abierta: TI cierra las sesiones, se cambia la clave y el historial tiene que mostrar cero acciones después de la hora del aviso. En ese celular no había legajos. (Pausa. Entrega el clicker.) Nicolás les va a mostrar cómo se cuidan los datos, cuánto cuesta y qué les pedimos hoy.',
     ],
     html: `
@@ -505,7 +505,7 @@ const slides: Slide[] = [
           <footer>Costo: USD 0</footer>
         </article>
       </div>
-      <p class="note slim" data-s="2"><b>Gestionar teléfonos:</b> USD 4 por dispositivo. Con 57 ya cuesta más que Esencial, y es invasivo. ${tag('DATO DIDÁCTICO')}</p>
+      <p class="note slim" data-s="2"><b>Gestionar teléfonos:</b> se paga por dispositivo, todos los meses, y es invasivo. Con unas decenas ya cuesta más que Esencial.</p>
       <p class="note slim" data-s="3"><b>Celular perdido:</b> TI cierra las sesiones y el historial muestra 0 acciones después del aviso.</p>`,
     scene: (k) => ({ f: 'anchor', cam: [1.2 + k * 0.2, 0.1, 13.2], look: [2.2, 0, 0], cr: { p: [8.4, 1.8, 0], s: 0.9, c: k >= 3 ? 'green' : 'cyan' } }),
   },
@@ -563,7 +563,7 @@ const slides: Slide[] = [
           <div data-s="1" class="pickrow"><small>TurnoLab Esencial</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 20.5"></i></span>${count(225, { pre: 'USD ', s: 1 })}<em>técnico 125 · soporte 100</em></div>
           <div data-s="2"><small>Plataforma completa</small><span class="btrack"><i data-a="grow" data-s="2" style="--w: 91"></i></span>${count(1000, { pre: 'USD ', s: 2 })}<em>servicio 750 · técnico 250</em></div>
         </div>
-        <p class="note slim" data-s="0">Por mes, con las horas del técnico a USD 25 · 300 pedidos por mes ${tag('SUPUESTO')}</p>
+        <p class="note slim" data-s="0">Por mes, con las horas del técnico a USD 25 · 300 pedidos por mes ${tag('Escenario base')}</p>
         <p class="verdict" data-s="3"><b>4,4×</b><span>Recomendado para arrancar: <em>Esencial.</em><br>Conserva el código único, la confirmación por coincidencia y la detección de turnos sin cierre.</span></p>
       </div>`,
     scene: (k) => ({ f: 'wave', cam: [0.6, 1.2, 13.9], look: [1.6, 0, 0], cr: { p: [8.1, 2.4, -0.5], s: 0.9, c: k >= 3 ? 'green' : 'cyan' } }),
@@ -595,7 +595,7 @@ const slides: Slide[] = [
             <tr><td>Plataforma · USD 1.000</td><td>8 min</td><td data-s="3" class="t-red">16 min</td></tr>
           </tbody>
         </table>
-        <p class="note slim" data-s="3"><b>Cargar un pedido a mano lleva 5 min.</b> Con la mitad de los pedidos, la plataforma no se paga. ${tag('SUPUESTO')}</p>
+        <p class="note slim" data-s="3"><b>Cargar un pedido a mano lleva 5 min.</b> Con la mitad de los pedidos, la plataforma no se paga. ${tag('Estimado')}</p>
       </div>`,
     scene: (k) => ({ f: 'wave', cam: [0.3, 1.1, 13.6], look: [1.2, 0, 0], cr: { p: [8.2, 1.8, 0], s: 1.0, c: k >= 3 ? 'green' : 'amber' } }),
   },
@@ -698,9 +698,9 @@ const slides: Slide[] = [
     notes: [
       'Si el piloto gana, así crece.',
       'Fase uno: TurnoLab Esencial en todos los laboratorios, con los indicadores publicados cada mes.',
-      'Fase dos: la plataforma completa, que suma el historial inalterable y la continuidad, cuando el volumen y los indicadores lo justifiquen. Con tres réplicas atiende hasta trescientos sesenta usuarios simultáneos.',
+      'Fase dos: la plataforma completa, que suma el historial inalterable y la continuidad, cuando se sume otra institución que comparta su costo, o cuando su volumen se multiplique por cuatro. Con tres réplicas atiende hasta trescientos sesenta usuarios simultáneos.',
       'Fase tres: la lectura de correos con IA, solo si en la prueba supera a la plantilla.',
-      'Y fase cuatro: la guía de tres pasos para el estudiante, que se queda solo si sube la práctica lograda al primer intento. Sensores, realidad aumentada y virtual quedan afuera. Cada fase tiene una condición de entrada medible, y la decisión de avanzar es siempre de ustedes, con los indicadores en la mano. (Si preguntan: en la ficha H16, la plataforma se financia recién con una segunda institución comprometida por escrito.)',
+      'Y fase cuatro: la guía de tres pasos para el estudiante, que se queda solo si sube la práctica lograda al primer intento. Sensores, realidad aumentada y virtual quedan afuera. Cada fase tiene una condición de entrada medible, y la decisión de avanzar es siempre de ustedes, con los indicadores en la mano.',
     ],
     html: `
       <div class="narrow wide">
@@ -708,7 +708,7 @@ const slides: Slide[] = [
         ${title('Crecer solo<br>con evidencia.')}
         <ol class="rules phases">
           <li data-s="1"><i>1</i><span>Esencial en todos los laboratorios</span><b>Indicadores cada mes</b></li>
-          <li data-s="2"><i>2</i><span>Plataforma completa · hasta 360 simultáneos</span><b>Si el volumen lo justifica</b></li>
+          <li data-s="2"><i>2</i><span>Plataforma completa · hasta 360 simultáneos</span><b>Con otra institución o 4 veces el volumen</b></li>
           <li data-s="3"><i>3</i><span>Lectura de correos con IA</span><b>Si le gana a la plantilla</b></li>
           <li data-s="4"><i>4</i><span>Guía de tres pasos para el estudiante</span><b>Si sube la práctica al primer intento</b></li>
         </ol>
