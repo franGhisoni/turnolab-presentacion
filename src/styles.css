@@ -557,6 +557,7 @@ html.preview .chrome, html.preview .progress { display: none; }
 .bars2.compact .num { font-size: 38px; }
 .bars2 .badrow .btrack i { background: var(--red); }
 .bars2 .badrow .num { color: var(--red); }
+.bars2 .num.req { font: 700 22px/1.15 var(--mono); font-stretch: normal; letter-spacing: 0.04em; text-transform: uppercase; white-space: normal; }
 .chain.steps3 { position: absolute; left: 110px; bottom: 170px; width: auto; }
 .chain.steps3 > i { width: 34px; height: 1.5px; background: var(--line); }
 .chain.steps3 span { display: grid; gap: 8px; border-radius: 14px; padding: 16px 22px; }
