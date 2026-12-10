@@ -158,7 +158,7 @@ Generado desde `src/slides/pitch.ts`. Para cambiar un guion, editá `notes` en e
 ### 20 · 90 días: validar, pilotear, decidir (1:00)
 
 1. Lo que les proponemos financiar no es un producto: son noventa días.
-2. Del día uno al treinta, validamos: una exportación de prueba de la planilla, el armado de Esencial a su medida y una prueba de mesa con siete casos, que tiene que dar siete de siete. Si su planilla no admite fórmulas ni permisos por hoja, se lo decimos ahí y les entregamos la planilla mejorada.
+2. Del día uno al treinta, validamos: una exportación de prueba de la planilla, el armado de Esencial a su medida y una prueba de mesa con siete casos, que tiene que dar siete de siete. (Si preguntan si ya funciona: el MVP con estas reglas está en nico84684.github.io/turnolab-mvp, y su prueba de mesa ya da siete de siete. Se abre solo si lo piden; antes, «Reiniciar demo».) Si su planilla no admite fórmulas ni permisos por hoja, se lo decimos ahí y les entregamos la planilla mejorada.
 3. Del treinta y uno al noventa, el piloto: dos cortes mensuales, un laboratorio con Esencial y otro con la planilla mejorada. Si aparece una sola confirmación sobre un turno ocupado, se frena y revisamos el motor.
 4. El día noventa decide la Secretaría Académica, con los números del piloto. Si TurnoLab no recupera más prácticas o el técnico trabaja más, les recomendamos la planilla y no cobramos el producto. El piloto cuesta, como mucho, seiscientos setenta y cinco dólares, más la puesta en marcha.
 

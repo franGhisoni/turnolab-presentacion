@@ -637,7 +637,7 @@ const slides: Slide[] = [
     steps: ['Días 1 a 30: validar', 'Días 31 a 90: pilotear', 'Día 90: decidir'],
     notes: [
       'Lo que les proponemos financiar no es un producto: son noventa días.',
-      'Del día uno al treinta, validamos: una exportación de prueba de la planilla, el armado de Esencial a su medida y una prueba de mesa con siete casos, que tiene que dar siete de siete. Si su planilla no admite fórmulas ni permisos por hoja, se lo decimos ahí y les entregamos la planilla mejorada.',
+      'Del día uno al treinta, validamos: una exportación de prueba de la planilla, el armado de Esencial a su medida y una prueba de mesa con siete casos, que tiene que dar siete de siete. (Si preguntan si ya funciona: el MVP con estas reglas está en nico84684.github.io/turnolab-mvp, y su prueba de mesa ya da siete de siete. Se abre solo si lo piden; antes, «Reiniciar demo».) Si su planilla no admite fórmulas ni permisos por hoja, se lo decimos ahí y les entregamos la planilla mejorada.',
       'Del treinta y uno al noventa, el piloto: dos cortes mensuales, un laboratorio con Esencial y otro con la planilla mejorada. Si aparece una sola confirmación sobre un turno ocupado, se frena y revisamos el motor.',
       'El día noventa decide la Secretaría Académica, con los números del piloto. Si TurnoLab no recupera más prácticas o el técnico trabaja más, les recomendamos la planilla y no cobramos el producto. El piloto cuesta, como mucho, seiscientos setenta y cinco dólares, más la puesta en marcha.',
     ],
