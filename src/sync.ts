@@ -20,6 +20,8 @@ export interface State {
 }
 
 type Listener = (s: State, remote: boolean) => void;
+/** Puntero del presentador, en fracción del cuadro 16:9 (0 a 1). null = se levantó el dedo. */
+export type Pointer = { x: number; y: number } | null;
 const KEY = 'turnolab-state';
 const FRESH_MS = 6 * 60 * 60 * 1000;
 
@@ -60,6 +62,7 @@ export function createSync() {
   let ws: WebSocket | null = null;
   let online = false;
   const statusListeners = new Set<(on: boolean) => void>();
+  const ptrListeners = new Set<(p: Pointer) => void>();
 
   const save = () => !solo && localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), state }));
   const emit = (remote: boolean) => listeners.forEach((fn) => fn(state, remote));
@@ -72,6 +75,7 @@ export function createSync() {
     try {
       const m = JSON.parse(String(raw));
       if (m.t === 'hello' && state.rev > 0) return send();
+      if (m.t === 'ptr') return ptrListeners.forEach((fn) => fn(m.p ?? null));
       if (m.t !== 'state' || !m.s) return;
       const next: State = { ...DEFAULT_STATE(), ...m.s };
       if (!isNewer(next, state)) return;
@@ -126,6 +130,16 @@ export function createSync() {
       save();
       send();
       emit(false);
+    },
+    /** Puntero en vivo: no se guarda ni tiene revisión, solo se reenvía. */
+    pointer(p: Pointer) {
+      if (solo) return;
+      const msg = JSON.stringify({ t: 'ptr', p });
+      bc?.postMessage(msg);
+      if (ws && ws.readyState === 1) ws.send(msg);
+    },
+    onPointer(fn: (p: Pointer) => void) {
+      ptrListeners.add(fn);
     },
     on(fn: Listener) {
       listeners.add(fn);

@@ -567,3 +567,6 @@ html.preview .chrome, html.preview .progress { display: none; }
 .eqt td:not(:first-child), .eqt th { font-weight: 700; }
 .rules.days li { grid-template-columns: 110px 1fr; }
 .rules.days li b { grid-column: 2; }
+
+/* Puntero láser del presentador */
+.laser { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }

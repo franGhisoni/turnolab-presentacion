@@ -59,7 +59,7 @@ stage.innerHTML = `
   </div>
   <div class="overview" hidden>
     <header>
-      <div class="brand"><i></i>Mapa de la presentación <span>24 slides · 11 decisiones</span></div>
+      <div class="brand"><i></i>Mapa de la presentación <span>${SLIDES.length} slides</span></div>
       <small>Clic en cualquier slide para saltar · <b>G</b> o <b>Esc</b> para cerrar</small>
     </header>
     <div class="ov-grid">${SLIDES.map(
@@ -334,6 +334,73 @@ scene.onFrame(() => {
     el.style.visibility = s.behind ? 'hidden' : '';
   }
 });
+
+/* Puntero láser: el presentador desliza el dedo sobre la vista previa del /admin y aparece acá,
+   con una estela corta que se desvanece. Se dibuja en un canvas propio, encima de todo. */
+{
+  const cv = document.createElement('canvas');
+  cv.className = 'laser';
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d')!;
+  const trail: { x: number; y: number; t: number }[] = [];
+  let head: { x: number; y: number } | null = null;
+  let alpha = 0;
+  let raf = 0;
+  const TRAIL_MS = 320;
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    cv.width = innerWidth * d;
+    cv.height = innerHeight * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  };
+  size();
+  addEventListener('resize', size);
+  const draw = () => {
+    const now = performance.now();
+    while (trail.length && now - trail[0].t > TRAIL_MS) trail.shift();
+    alpha += ((head ? 1 : 0) - alpha) * (head ? 0.35 : 0.14);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    const r = Math.max(7, 14 * scale * 1.6);
+    ctx.lineCap = 'round';
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1];
+      const b = trail[i];
+      const k = 1 - (now - b.t) / TRAIL_MS;
+      ctx.strokeStyle = `rgba(29, 59, 255, ${0.45 * k * alpha})`;
+      ctx.lineWidth = r * 1.1 * k;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    const last = head ?? trail[trail.length - 1];
+    if (last && alpha > 0.01) {
+      const g = ctx.createRadialGradient(last.x, last.y, 0, last.x, last.y, r * 3.2);
+      g.addColorStop(0, `rgba(29, 59, 255, ${0.32 * alpha})`);
+      g.addColorStop(1, 'rgba(29, 59, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, r * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(29, 59, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.9 * alpha})`;
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, r * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    raf = alpha > 0.01 || trail.length ? requestAnimationFrame(draw) : 0;
+  };
+  sync.onPointer((p) => {
+    if (p) {
+      head = { x: offX + p.x * W * scale, y: offY + p.y * H * scale };
+      trail.push({ ...head, t: performance.now() });
+    } else head = null;
+    if (!raf) raf = requestAnimationFrame(draw);
+  });
+}
 
 sync.on((s) => {
   show(s.slide, s.step);

@@ -21,6 +21,10 @@ export function attachRelay(httpServer) {
         const text = data.toString();
         try {
           const msg = JSON.parse(text);
+          if (msg.t === 'ptr') {
+            for (const c of wss.clients) if (c !== ws && c.readyState === 1) c.send(text);
+            return;
+          }
           if (msg.t !== 'state' || !msg.s) return;
           if (!isNewer(msg.s)) {
             if (last) ws.send(last);

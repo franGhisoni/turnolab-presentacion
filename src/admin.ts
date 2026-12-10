@@ -22,6 +22,10 @@ root.innerHTML = `
   <nav class="hitos" aria-label="Salto rápido por hito">
     ${HITOS.map((h) => `<button type="button" data-hito="${h}">${h}</button>`).join('')}
   </nav>
+  <div class="pad">
+    <iframe title="Lo que ve la sala" loading="lazy"></iframe>
+    <div class="touch" aria-label="Deslizá el dedo para señalar en la pantalla"><span>Deslizá para señalar</span></div>
+  </div>
   <main>
     <section class="now">
       <div class="meta"><span class="hito"></span><span class="speaker"></span><span class="act"></span><span class="slot"></span></div>
@@ -32,14 +36,16 @@ root.innerHTML = `
       <ul class="notes"></ul>
     </section>
     <aside>
-      <div class="next"><small>Próximo clic</small><b></b><span></span><em class="handoff" hidden></em></div>
-      <div class="mini"><iframe title="Vista previa" loading="lazy"></iframe></div>
+      <div class="nextrow">
+        <div class="next"><small>Próximo clic</small><b></b><span></span><em class="handoff" hidden></em></div>
+        <button type="button" class="more" data-do="more" aria-expanded="false">Más</button>
+      </div>
       <div class="tools">
         <button data-do="timer">Iniciar cronómetro</button>
         <button data-do="blackout" title="Tecla B">Pausa pantalla</button>
         <button data-do="projector" title="Tecla P">Alto contraste</button>
         <button data-do="list">Ir a un slide</button>
-        <button data-do="mini">Vista previa</button>
+        <button data-do="mini">Ocultar vista</button>
         <button data-do="connect">Conectar celulares</button>
         <button data-do="reset">Reiniciar</button>
       </div>
@@ -66,8 +72,9 @@ const clock = $('.clock b');
 const pace = $('.pace');
 const list = $('.list');
 const modal = $('.modal');
-const mini = $('.mini');
-const frame = $<HTMLIFrameElement>('.mini iframe');
+const pad = $('.pad');
+const frame = $<HTMLIFrameElement>('.pad iframe');
+const side = $('aside');
 let slideAt = Date.now();
 let lastSlide = -1;
 let lastNav = 0;
@@ -83,10 +90,10 @@ function render() {
   const s = sync.get();
   const slide = SLIDES[s.slide];
   const sp = speakerOf(s.slide);
-  if (s.slide !== lastSlide) {
+  const changedSlide = s.slide !== lastSlide;
+  if (changedSlide) {
     lastSlide = s.slide;
     slideAt = Date.now();
-    $('.now').scrollTop = 0;
   }
   $('.where b').textContent = `${s.slide + 1} / ${SLIDES.length}`;
   $('.where small').textContent = slide.steps.length ? `paso ${s.step} de ${slide.steps.length}` : 'sin pasos';
@@ -106,6 +113,7 @@ function render() {
   $('.notes').innerHTML = slide.notes
     .map((n, i) => `<li class="${i === focusNote ? 'cur' : i < focusNote ? 'past' : ''}">${n}</li>`)
     .join('');
+  followNote(changedSlide, s.step);
 
   const nextEl = $('.next');
   const handoff = $('.handoff');
@@ -228,10 +236,8 @@ root.addEventListener('click', (e) => {
   else if (act === 'reset') {
     if (confirm('¿Volver a la portada y poner el cronómetro en cero en todas las pantallas?')) sync.reset();
   } else if (act === 'list') list.hidden = !list.hidden;
-  else if (act === 'mini') {
-    const on = mini.classList.toggle('on');
-    frame.src = on ? '/?preview&lite' : 'about:blank';
-  }
+  else if (act === 'mini') setPad(pad.hidden);
+  else if (act === 'more') setMore(!side.classList.contains('open'));
 });
 
 /* Gestos swipe en celular sobre el área de notas (solo si el gesto es claramente horizontal). */
@@ -270,9 +276,71 @@ sync.onStatus((on) => {
   link.classList.toggle('on', on);
   link.title = on ? 'Conectado con las otras pantallas' : 'Sin servidor: solo sincroniza con ventanas de esta computadora';
 });
+/* El guion acompaña al clic: el párrafo que toca decir sube a la vista sin tocar la pantalla. */
+function followNote(changedSlide: boolean, step: number) {
+  const now = $('.now');
+  const cur = $('.notes').querySelector<HTMLElement>('li.cur');
+  if (!cur) return;
+  if (changedSlide && step === 0) {
+    now.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const top = cur.getBoundingClientRect().top - now.getBoundingClientRect().top + now.scrollTop - 14;
+  now.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+}
+
+function setPad(on: boolean) {
+  pad.hidden = !on;
+  frame.src = on ? '/?preview&lite' : 'about:blank';
+  $('[data-do="mini"]').textContent = on ? 'Ocultar vista' : 'Mostrar vista';
+  localStorage.setItem('turnolab-pad', on ? '1' : '0');
+}
+function setMore(open: boolean) {
+  side.classList.toggle('open', open);
+  $('.more').setAttribute('aria-expanded', String(open));
+  $('.more').textContent = open ? 'Menos' : 'Más';
+}
+
+/* Puntero láser: el dedo sobre la vista previa se ve en el proyector. */
+{
+  const touch = $('.touch');
+  let down = false;
+  let queued: { x: number; y: number } | null = null;
+  let raf = 0;
+  const flush = () => {
+    raf = 0;
+    if (queued) sync.pointer(queued);
+  };
+  const at = (e: PointerEvent) => {
+    const r = touch.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    queued = { x: Math.round(x * 1e4) / 1e4, y: Math.round(y * 1e4) / 1e4 };
+    if (!raf) raf = requestAnimationFrame(flush);
+  };
+  touch.addEventListener('pointerdown', (e) => {
+    down = true;
+    touch.setPointerCapture(e.pointerId);
+    touch.classList.add('on');
+    at(e);
+  });
+  touch.addEventListener('pointermove', (e) => down && at(e));
+  const up = () => {
+    if (!down) return;
+    down = false;
+    queued = null;
+    touch.classList.remove('on');
+    sync.pointer(null);
+  };
+  touch.addEventListener('pointerup', up);
+  touch.addEventListener('pointercancel', up);
+}
+
 render();
 setInterval(tick, 500);
-if (matchMedia('(min-width: 1100px)').matches) $('[data-do="mini"]').click();
+setPad(localStorage.getItem('turnolab-pad') !== '0');
+setMore(matchMedia('(min-width: 1100px)').matches);
+addEventListener('resize', () => followNote(false, sync.get().step));
 
 /* Que el celular no se apague mientras se presenta. */
 const wake = () => (navigator as Navigator & { wakeLock?: { request(t: string): Promise<unknown> } }).wakeLock?.request('screen').catch(() => {});
