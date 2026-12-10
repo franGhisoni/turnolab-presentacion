@@ -26,7 +26,7 @@ export const part1: Slide[] = [
         <div class="kicker" data-s="0"><b>Propuesta</b><span>Para el Rectorado y la Secretaría Académica de FU35-0123</span></div>
         <h1 class="title mega" data-s="0" data-a="words">Turno<em>Lab</em></h1>
         <p class="lead" data-s="0">Que ninguna práctica de laboratorio remoto<br>se pierda sin que nadie lo sepa.</p>
-        <p class="cover-sub" data-s="1" data-a="words">Una propuesta para nuestro primer cliente.</p>
+        <p class="cover-sub" data-s="1" data-a="words">Once decisiones, y lo que no les vamos a vender.</p>
       </div>`,
     /* Portada: vidrio sobre haces de luz. El cristal del turno aparece recién en el clic. */
     scene: (k) => ({
@@ -40,26 +40,26 @@ export const part1: Slide[] = [
   {
     id: 'mundo',
     act: 'Apertura',
-    label: 'Por qué empezamos por ustedes',
+    label: 'No les pasa solo a ustedes',
     dur: 35,
-    steps: ['Siete tipos de institución', 'Escenario, no proyección', 'Ustedes son los primeros'],
+    steps: ['Siete tipos de institución', 'Escenario, no proyección', 'Y ustedes, ahí'],
     notes: [
-      'Por qué empezamos por ustedes. En 2035 hay 700 instituciones educativas y ninguna es dueña de todo: no hay un sistema central que les resuelva esto desde afuera.',
+      'En 2035 hay 700 instituciones educativas y ninguna es dueña de todo: no hay un sistema central que resuelva esto desde afuera, así que cada una lo arma con correo y planilla.',
       'Son siete tipos: universidades, institutos, empleadores, proveedores EdTech, organismos públicos, centros de I+D y organizaciones comunitarias.',
-      'Lo aclaramos de entrada: es un escenario sintético de la cátedra, no una proyección de ventas. Lo usamos para elegir a quién servir primero.',
-      'Y elegimos a FU35-0123: ustedes son nuestro primer cliente.',
+      'Lo aclaramos de entrada: es un escenario sintético de la cátedra, no una proyección de ventas. Muestra que el problema es del sector, no un error de ustedes.',
+      'Y ahí están ustedes, FU35-0123. Ahora vamos a lo que vimos en su universidad.',
     ],
     html: `
-      <div class="kicker" data-s="0"><b>2035</b><span>Por qué ustedes</span></div>
-      ${title('700 instituciones.<br>Empezamos por ustedes.')}
-      <p class="lead w-m" data-s="0">Nadie es dueño de todo: no hay un sistema central que les resuelva esto desde afuera. Por eso venimos a su universidad.</p>
+      <div class="kicker" data-s="0"><b>2035</b><span>El contexto</span></div>
+      ${title('700 instituciones.<br>Correo y planilla.')}
+      <p class="lead w-m" data-s="0">No hay un sistema central que lo resuelva desde afuera: cada institución lo arma como puede. No es un problema suyo, es del sector.</p>
       ${TYPES.map((t, i) => {
         const c = typeCenter(i);
         return `<div class="pinlabel" data-s="1" data-at="3:gone" ${pin([c[0], c[1] + 0.12 * Math.sqrt(t.n) + 0.25, c[2]])}><b>${t.n}</b>${t.name}</div>`;
       }).join('')}
-      <p class="callout" data-s="2" data-at="3:soft">${tag('ESCENARIO SINTÉTICO')}No es una proyección de ventas.<br>Es el mapa donde elegimos a quién servir.</p>
+      <p class="callout" data-s="2" data-at="3:soft">${tag('ESCENARIO SINTÉTICO')}No es una proyección de ventas.<br>Es el mapa del problema.</p>
       <div class="pinlabel hot" data-s="3" ${pin([a[0], a[1] + 0.45, a[2]])}>FU35-0123</div>
-      <p class="pick" data-s="3" data-a="words">Nuestro primer cliente.</p>`,
+      <p class="pick" data-s="3" data-a="words">Ustedes están acá.</p>`,
     scene: (k) =>
       k < 3
         ? { f: 'cloud', k, cam: [0.6, 0.2, 14.5], look: [1.6, 0, 0] }

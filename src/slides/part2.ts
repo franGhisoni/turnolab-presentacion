@@ -68,7 +68,7 @@ export const part2: Slide[] = [
         <p class="formula" data-s="0">Hoy: 40 personas a la vez → 1 servidor<br>Si crecen: 240 a la vez → 2 servidores<br>Costo = servicio + servidores + horas de gente</p>
         <p class="keys" data-s="0"><span class="k-g">G · Nube</span><span class="k-m">M · Propios</span>${tag('DATO DIDÁCTICO')}</p>
         <p class="note" data-s="2"><b>La nube gestionada entra</b> con USD 110 de margen. <b class="t-red">Servidores propios se pasan por 200.</b><br>Y ahí el 65 % del costo es gente operando.</p>
-        <p class="note" data-s="3" data-at="4:gone"><b>Lo que la factura no muestra:</b> las horas de su técnico. Y siendo nuestro primer cliente, USD 750 por mes se sostienen cuando se sume una segunda institución.</p>
+        <p class="note" data-s="3" data-at="4:gone"><b>Lo que la factura no muestra:</b> las horas de su técnico. Y USD 750 por mes se sostienen porque la plataforma se comparte con otras instituciones.</p>
       </div>
       ${BARS.map((b, i) => `
         <div class="pinlabel val" data-s="1" ${pin([b.x, BAR_BASE + barH(b.v) + 0.5, 0])}>${count(b.v, { pre: 'USD ' })}</div>
