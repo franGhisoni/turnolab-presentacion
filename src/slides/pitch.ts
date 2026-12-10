@@ -10,8 +10,8 @@ import { chip, count, pin, tag, title } from '../ui';
  */
 
 /** Encabezado: número de hoja y nombre de la sección. */
-const head = (n: number, name: string) =>
-  `<div class="kicker" data-s="0"><b>${String(n).padStart(2, '0')}</b><span>${name}</span></div>`;
+const head = (_n: number, name: string) =>
+  `<div class="kicker" data-s="0"><b>{{N}}</b><span>${name}</span></div>`;
 
 /** Un pedido que atraviesa compuertas: lo usan «cuando algo falla» y «fases». */
 const gateScene = (k: number): SceneSpec => {
@@ -25,7 +25,7 @@ const gateScene = (k: number): SceneSpec => {
   };
 };
 
-export const pitch: Slide[] = [
+const slides: Slide[] = [
   /* ─────────────────────────── 01 · La práctica se cortó ─────────────────────────── */
   {
     id: 'gancho',
@@ -196,7 +196,7 @@ export const pitch: Slide[] = [
       '¿Cómo se vive del lado de las personas?',
       'El estudiante pide la reposición desde una página liviana, pensada para conexiones que fallan. Si la red se corta mientras envía, puede reintentar sin duplicar el pedido. Y recibe un mensaje claro: su pedido está recibido. Recibido, no confirmado. Esa diferencia es la que hoy genera falsas certezas. Y para saber en qué está, ya no necesita escribir: el estado está a la vista.',
       'El técnico no aprende un sistema nuevo. Sigue asignando turnos en su planilla, como hoy, y copia un código por pedido: un gesto de medio minuto, estimado.',
-      'La confirmación la hace TurnoLab, pero solo cuando coinciden tres cosas: el código, el legajo y que el turno esté libre. Si algo no coincide, no adivina: espera o deriva a una persona. (Pausa. Entrega el clicker.) Hasta acá, el porqué y el qué. Mateo les va a mostrar cómo viaja un pedido por dentro, y qué pasa cuando algo falla.',
+      'La confirmación la hace TurnoLab, pero solo cuando coinciden tres cosas: el código, el legajo y que el turno esté libre. Si algo no coincide, no adivina: espera o deriva a una persona.',
     ],
     html: `
       ${head(6, 'La experiencia')}
@@ -215,6 +215,39 @@ export const pitch: Slide[] = [
       </div>
       <p class="eq3" data-s="3" data-a="list"><span>Código</span><i>+</i><span>Legajo</span><i>+</i><span>Turno libre</span><i>=</i>${chip('CONFIRMADA')}</p>`,
     scene: (k) => ({ f: 'fork', k: k >= 3 ? 1 : 0, cam: [0.4, 0.5, 14], look: [2.2, 0.2, 0], cr: { p: [8.5, k >= 3 ? 2.3 : -0.2, -1], s: 0.75, c: k >= 3 ? 'green' : 'amber' } }),
+  },
+
+  /* ─────────────────────────── H15 · Una guía, no un visor ─────────────────────────── */
+  {
+    id: 'guia',
+    act: 'La solución',
+    speaker: 'Ghisoni',
+    label: 'Una guía de tres pasos, no un visor',
+    dur: 65,
+    steps: ['Cuatro formas de acompañar', 'La VR cuesta 20 meses', 'La guía, en tres pasos'],
+    notes: [
+      'Una pregunta que siempre aparece: ¿y si le damos al estudiante algo inmersivo, realidad aumentada o virtual?',
+      'Comparamos cuatro formas de acompañarlo, con los costos de referencia de la cátedra para sesenta usuarios: un video corto, trescientos dólares; una guía en la página, novecientos; realidad aumentada, mil ochocientos; realidad virtual, cuatro mil quinientos.',
+      'La realidad virtual cuesta lo mismo que veinte meses de Esencial, y no resuelve nada: la práctica ya es remota y simular el laboratorio no la reemplaza. La aumentada necesita un objeto delante, y el estudiante está lejos del equipo. Y ustedes no garantizan cámara ni visor.',
+      'Lo que sí sirve es una guía 2D de tres pasos, liviana para conexiones que fallan: antes del turno, probar la conexión; si se corta, avisar con su código; después, contestar si terminó. No la mezclamos con el piloto: entra después, y se queda solo si sube la proporción de prácticas logradas al primer intento. (Pausa. Entrega el clicker.) Hasta acá, el porqué y el qué. Mateo les va a mostrar cómo viaja un pedido por dentro, y qué pasa cuando algo falla.',
+    ],
+    html: `
+      <div class="narrow wide">
+        ${head(0, 'Experiencia del estudiante')}
+        ${title('Una guía de tres pasos.<br>No un visor.')}
+        <div class="bars2 compact">
+          <div data-s="1"><small>Video corto</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 6.1"></i></span>${count(300, { pre: 'USD ', s: 1 })}</div>
+          <div data-s="1" class="pickrow"><small>Guía 2D</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 18.2"></i></span>${count(900, { pre: 'USD ', s: 1 })}</div>
+          <div data-s="1"><small>Realidad aumentada</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 36.4"></i></span>${count(1800, { pre: 'USD ', s: 1 })}</div>
+          <div data-s="1" class="badrow"><small>Realidad virtual</small><span class="btrack"><i data-a="grow" data-s="1" style="--w: 91"></i></span>${count(4500, { pre: 'USD ', s: 1 })}</div>
+        </div>
+        <p class="note slim" data-s="1">60 usuarios ${tag('DATO DIDÁCTICO')}</p>
+        <p class="note slim" data-s="2"><b>La VR cuesta 20 meses de Esencial.</b> La práctica ya es remota: simular el laboratorio no la reemplaza.</p>
+      </div>
+      <div class="chain steps3" data-s="3" data-a="list">
+        <span>1 · Antes<small>probar mi conexión</small></span><i></i><span>2 · Si se corta<small>avisar con mi código</small></span><i></i><span>3 · Después<small>¿terminaste la práctica?</small></span>
+      </div>`,
+    scene: (k) => ({ f: 'haze', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], cr: { p: [8.6, 1.4, 0], s: 1.1, c: k >= 3 ? 'green' : k >= 2 ? 'red' : 'cyan' } }),
   },
 
   /* ─────────────────────────── 07 · Un pedido de punta a punta ─────────────────────────── */
@@ -381,19 +414,52 @@ export const pitch: Slide[] = [
     scene: (k) => ({ f: 'matrix', k: Math.min(k, 2), cam: [1.5, 0.1, 13.6], look: [2.6, -0.2, 0] }),
   },
 
+  /* ─────────────────────────── H13 · ¿Un sensor? ─────────────────────────── */
+  {
+    id: 'sensor',
+    act: 'Medición e IA',
+    speaker: 'Ferreyra',
+    label: '¿Un sensor que detecte el corte? No hace falta',
+    dur: 60,
+    steps: ['Monitor contra aviso', 'Cuándo se pagaría', 'Cuándo lo revisamos'],
+    notes: [
+      'Para medir hay que saber qué turnos se cortaron. ¿Hace falta conectar un sensor a cada laboratorio?',
+      'Lo comparamos. Un monitor de enlace por laboratorio cuesta unos mil ciento veintinueve dólares el primer año, con precios de referencia de la cátedra. La alternativa ya existe: su área de TI sabe cuándo cayó la red, y el técnico marca el turno como interrumpido solo con constancia. Cuesta cero, y unos veintiún minutos del técnico por corte.',
+      'Y el monitor se cortaría con la misma red que queremos vigilar. Para que se pague, harían falta más de novecientos cortes. No se lo vamos a vender.',
+      'Lo revisamos si TI no avisa los cortes, o si el técnico tarda más de lo que estimamos.',
+    ],
+    html: `
+      <div class="narrow wide">
+        ${head(0, 'Sensores')}
+        ${title('¿Un sensor por laboratorio?<br>No hace falta.')}
+        <div class="hours" data-s="1" data-a="list">
+          <div class="off"><small>Monitor por laboratorio</small>${count(1129, { pre: 'USD ' })}<span>primer año, 3 laboratorios</span></div>
+          <div class="on"><small>Aviso de TI + marca del técnico</small>${count(0, { pre: 'USD ' })}<span>unos 21 min del técnico por corte</span></div>
+          <p>${tag('DATO DIDÁCTICO')} TI ya sabe cuándo cayó la red. El monitor se cortaría con ella.</p>
+        </div>
+        <p class="note slim" data-s="2"><b>Para pagarse, harían falta más de 900 cortes.</b> No se lo vendemos.</p>
+        <p class="note slim" data-s="3">Lo revisamos si TI no avisa los cortes o si el técnico tarda más de lo estimado.</p>
+      </div>`,
+    scene: (k) => ({
+      f: 'haze',
+      cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0],
+      cr: { p: [8.4, 1.2, 0], s: 1.1, c: k >= 2 ? 'green' : 'red', dark: k < 2 },
+    }),
+  },
+
   /* ─────────────────────────── 12 · Las reglas deciden ─────────────────────────── */
   {
     id: 'ia',
     act: 'Medición e IA',
     speaker: 'Ferreyra',
     label: 'Las reglas deciden, la IA solo propone',
-    dur: 85,
+    dur: 75,
     steps: ['Cinco reglas fijas', 'La IA arma un borrador', 'Se gana su lugar'],
     notes: [
       'Y la pregunta inevitable: ¿dónde está la inteligencia artificial?',
       'La confirmación no usa IA. Usa cinco reglas fijas y explicables, porque no hay historial para entrenar un modelo y porque cada estado tiene que poder justificarse: TurnoLab guarda qué regla lo produjo.',
       'La IA está en un solo lugar: lee los correos del buzón de reposiciones y arma un borrador con la fecha, la franja y el laboratorio, citando el texto de origen. No responde, no confirma y no tiene permisos. El técnico aprueba cada borrador.',
-      'Y la IA se gana su lugar: arrancamos con una plantilla y reglas, y el modelo entra solo si supera el setenta y cinco por ciento de aciertos con cero errores críticos. Evaluamos agentes autónomos y los descartamos: no queremos que una máquina reserve equipos. Si una carga manda a revisión más del veinte por ciento de sus pedidos, el sistema frena solo. (Pausa. Entrega el clicker.) Ya vieron qué hace TurnoLab y qué no dejamos que haga la IA. Nicolás les va a mostrar cuánto cuesta, cómo se controla y qué les pedimos hoy.',
+      'Y la IA se gana su lugar: arrancamos con una plantilla y reglas, y el modelo entra solo si supera el setenta y cinco por ciento de aciertos con cero errores críticos. Evaluamos agentes autónomos y los descartamos: no queremos que una máquina reserve equipos. Si una carga manda a revisión más del veinte por ciento de sus pedidos, el sistema frena solo. Y es un flujo fijo de siete pasos, no un agente: escribir en la planilla exigiría aprobar cada reserva, y eso devuelve los minutos que ahorra.',
     ],
     html: `
       ${head(12, 'Inteligencia artificial')}
@@ -410,6 +476,40 @@ export const pitch: Slide[] = [
     scene: (k) => ({ f: 'mail', k: Math.min(k, 2), cam: [1.2, 0.5, 13.4], look: [2.4, -0.2, 0], pr: k >= 2 ? { p: [8.7, 0, 0.4], s: 1.2 } : undefined }),
   },
 
+  /* ─────────────────────────── H14 · Dispositivos ─────────────────────────── */
+  {
+    id: 'dispositivos',
+    act: 'Confianza y costo',
+    speaker: 'Ferreyra',
+    label: 'Desde cualquier celular, sin gestionar ninguno',
+    dur: 65,
+    steps: ['Estudiante y técnico', 'Gestionar dispositivos no conviene', 'Si el técnico pierde el celular'],
+    notes: [
+      '¿Desde dónde se usa? Separamos tres preguntas: quién es, lo dice la cuenta institucional; qué puede hacer, lo dice su rol; y desde dónde entra.',
+      'El estudiante entra desde cualquier celular o computadora y ve solo su pedido. El técnico aprueba, rechaza y lee el buzón solo desde la PC del laboratorio, con segundo factor. Desde su celular ve la cola, sin legajos ni correos.',
+      'No les proponemos gestionar los teléfonos de los estudiantes: es invasivo, y a cuatro dólares por dispositivo, con cincuenta y siete equipos ya cuesta más que todo Esencial. Nuestro costo en dispositivos es cero.',
+      'Y si el técnico pierde el celular con la sesión abierta: TI cierra las sesiones, se cambia la clave y el historial tiene que mostrar cero acciones después de la hora del aviso. En ese celular no había legajos. (Pausa. Entrega el clicker.) Nicolás les va a mostrar cómo se cuidan los datos, cuánto cuesta y qué les pedimos hoy.',
+    ],
+    html: `
+      ${head(0, 'Dispositivos')}
+      ${title('Desde cualquier celular.<br>Sin gestionar ninguno.')}
+      <div class="ab">
+        <article data-s="1">
+          <small>Estudiante</small><h3>Cualquier dispositivo</h3>
+          <p>Con su cuenta institucional. Ve solo su pedido.</p>
+          <footer>Sin instalar nada</footer>
+        </article>
+        <article data-s="1">
+          <small>Técnico</small><h3>Aprueba solo desde la PC del laboratorio</h3>
+          <p>Con segundo factor. En el celular ve la cola, sin legajos.</p>
+          <footer>Costo: USD 0</footer>
+        </article>
+      </div>
+      <p class="note slim" data-s="2"><b>Gestionar teléfonos:</b> USD 4 por dispositivo. Con 57 ya cuesta más que Esencial, y es invasivo. ${tag('DATO DIDÁCTICO')}</p>
+      <p class="note slim" data-s="3"><b>Celular perdido:</b> TI cierra las sesiones y el historial muestra 0 acciones después del aviso.</p>`,
+    scene: (k) => ({ f: 'anchor', cam: [1.2 + k * 0.2, 0.1, 13.2], look: [2.2, 0, 0], cr: { p: [8.4, 1.8, 0], s: 0.9, c: k >= 3 ? 'green' : 'cyan' } }),
+  },
+
   /* ─────────────────────────── 13 · Datos mínimos ─────────────────────────── */
   {
     id: 'datos',
@@ -419,7 +519,7 @@ export const pitch: Slide[] = [
     dur: 68,
     steps: ['Datos mínimos', 'Acceso verificado', 'La salida', 'Tres frenos'],
     notes: [
-      'Gracias, Mateo. Antes del costo, la confianza.',
+      'Gracias, Mateo. Antes del costo, los datos.',
       'TurnoLab guarda lo mínimo: legajo, turno, equipo, fechas y estados. Nunca nombre, documento ni el motivo del corte. Y esos datos se borran al cerrar el período de reclamos.',
       'Sus datos quedan en su propio espacio, con la identidad verificada desde el correo institucional, nunca desde el navegador. Y el proveedor de nube tiene que presentar certificaciones de seguridad y permitir elegir la región de los datos.',
       'Si deciden irse, se llevan todo en una exportación estándar, con noventa días de resguardo, y vuelven a planilla y correo.',
@@ -469,13 +569,44 @@ export const pitch: Slide[] = [
     scene: (k) => ({ f: 'wave', cam: [0.6, 1.2, 13.9], look: [1.6, 0, 0], cr: { p: [8.1, 2.4, -0.5], s: 0.9, c: k >= 3 ? 'green' : 'cyan' } }),
   },
 
+  /* ─────────────────────────── H16 · Punto de equilibrio ─────────────────────────── */
+  {
+    id: 'equilibrio',
+    act: 'Confianza y costo',
+    speaker: 'Fernandez',
+    label: 'Cuánto tiene que ahorrar para pagarse',
+    dur: 65,
+    steps: ['La cuenta', 'Con 300 pedidos', 'Con la mitad'],
+    notes: [
+      '¿Cuánto tiene que ahorrar TurnoLab para pagarse? No les damos un ROI: sin un beneficio medido, cualquier porcentaje sería inventado. Les damos su punto de equilibrio.',
+      'La cuenta es simple: el costo mensual, pasado a minutos del técnico a veinticinco dólares la hora, dividido por los pedidos del mes.',
+      'Con trescientos pedidos, Esencial se paga si evita un minuto y ocho décimas por pedido. La plataforma completa necesitaría ocho.',
+      'Y el escenario adverso: con la mitad de los pedidos, Esencial pide tres coma seis minutos. La plataforma pide dieciséis, más de lo que lleva cargar un pedido a mano, que son cinco. Por eso hoy no les recomendamos la plataforma. El ROI se calcula al final del piloto, con los minutos medidos.',
+    ],
+    html: `
+      <div class="narrow wide">
+        ${head(0, 'Punto de equilibrio')}
+        ${title('¿Cuándo<br>se paga solo?')}
+        <p class="formula" data-s="1">minutos a evitar por pedido =<br>costo mensual ÷ (USD 25 ÷ 60) ÷ pedidos</p>
+        <table class="cap eqt" data-s="2">
+          <thead><tr><th></th><th>300 pedidos</th><th data-s="3">150 pedidos</th></tr></thead>
+          <tbody>
+            <tr><td>Esencial · USD 225</td><td class="t-green">1,8 min</td><td data-s="3" class="t-green">3,6 min</td></tr>
+            <tr><td>Plataforma · USD 1.000</td><td>8 min</td><td data-s="3" class="t-red">16 min</td></tr>
+          </tbody>
+        </table>
+        <p class="note slim" data-s="3"><b>Cargar un pedido a mano lleva 5 min.</b> Con la mitad de los pedidos, la plataforma no se paga. ${tag('SUPUESTO')}</p>
+      </div>`,
+    scene: (k) => ({ f: 'wave', cam: [0.3, 1.1, 13.6], look: [1.2, 0, 0], cr: { p: [8.2, 1.8, 0], s: 1.0, c: k >= 3 ? 'green' : 'amber' } }),
+  },
+
   /* ─────────────────────────── 15 · La decisión en una página ─────────────────────────── */
   {
     id: 'una-pagina',
     act: 'Confianza y costo',
     speaker: 'Fernandez',
     label: 'La decisión en una página',
-    dur: 77,
+    dur: 68,
     steps: ['Inicial', 'Recurrente', 'Qué compran', 'Riesgo'],
     notes: [
       'Si tuvieran que llevarse una sola diapositiva, es esta.',
@@ -496,13 +627,41 @@ export const pitch: Slide[] = [
     scene: (k) => ({ f: 'orbit', cam: [-0.6, 0.3, 15.2], look: [0.4, 0, 0], cr: { p: [5.2, 0, 0], s: 1.35, c: k >= 4 ? 'green' : 'cyan' } }),
   },
 
+  /* ─────────────────────────── H16 · Plan de 90 días ─────────────────────────── */
+  {
+    id: 'noventa',
+    act: 'El piloto',
+    speaker: 'Fernandez',
+    label: '90 días: validar, pilotear, decidir',
+    dur: 60,
+    steps: ['Días 1 a 30: validar', 'Días 31 a 90: pilotear', 'Día 90: decidir'],
+    notes: [
+      'Lo que les proponemos financiar no es un producto: son noventa días.',
+      'Del día uno al treinta, validamos: una exportación de prueba de la planilla, el armado de Esencial a su medida y una prueba de mesa con siete casos, que tiene que dar siete de siete. Si su planilla no admite fórmulas ni permisos por hoja, se lo decimos ahí y les entregamos la planilla mejorada.',
+      'Del treinta y uno al noventa, el piloto: dos cortes mensuales, un laboratorio con Esencial y otro con la planilla mejorada. Si aparece una sola confirmación sobre un turno ocupado, se frena y revisamos el motor.',
+      'El día noventa decide la Secretaría Académica, con los números del piloto. Si TurnoLab no recupera más prácticas o el técnico trabaja más, les recomendamos la planilla y no cobramos el producto. El piloto cuesta, como mucho, seiscientos setenta y cinco dólares, más la puesta en marcha.',
+    ],
+    html: `
+      <div class="narrow wide">
+        ${head(0, 'Plan de 90 días')}
+        ${title('90 días<br>para decidir.')}
+        <ol class="rules phases days">
+          <li data-s="1"><i>1–30</i><span>Validar: exportación de prueba, armado a su medida, 7 de 7 casos en mesa</span><b>Se frena si la planilla no admite fórmulas</b></li>
+          <li data-s="2"><i>31–90</i><span>Pilotear: dos cortes, Esencial contra la planilla mejorada</span><b>Se frena ante una confirmación en turno ocupado</b></li>
+          <li data-s="3"><i>90</i><span>Decide la Secretaría Académica, con sus números</span><b>Sin mejora: la planilla, y no se cobra</b></li>
+        </ol>
+        <p class="note slim" data-s="3"><b>El piloto: hasta USD 675 en 90 días,</b> más la puesta en marcha.</p>
+      </div>`,
+    scene: gateScene,
+  },
+
   /* ─────────────────────────── 16 · Piloto ─────────────────────────── */
   {
     id: 'piloto',
     act: 'El piloto',
     speaker: 'Fernandez',
     label: 'Piloto: dos laboratorios, dos cortes',
-    dur: 70,
+    dur: 62,
     steps: ['Dos carriles', 'Prácticas y minutos', 'Cero errores y revisión', 'Lo que necesitamos'],
     notes: [
       '¿Cómo lo comprobamos? Con un piloto comparativo y honesto.',
@@ -541,7 +700,7 @@ export const pitch: Slide[] = [
       'Fase uno: TurnoLab Esencial en todos los laboratorios, con los indicadores publicados cada mes.',
       'Fase dos: la plataforma completa, que suma el historial inalterable y la continuidad, cuando el volumen y los indicadores lo justifiquen. Con tres réplicas atiende hasta trescientos sesenta usuarios simultáneos.',
       'Fase tres: la lectura de correos con IA, solo si en la prueba supera a la plantilla.',
-      'Y fase cuatro: evaluar si el propio equipamiento del laboratorio puede registrar los cortes, para no depender de que alguien los reclame, junto con acceso seguro desde dispositivos personales. Cada fase tiene una condición de entrada medible, y la decisión de avanzar es siempre de ustedes, con los indicadores en la mano. Ninguna se activa por entusiasmo.',
+      'Y fase cuatro: la guía de tres pasos para el estudiante, que se queda solo si sube la práctica lograda al primer intento. Sensores, realidad aumentada y virtual quedan afuera. Cada fase tiene una condición de entrada medible, y la decisión de avanzar es siempre de ustedes, con los indicadores en la mano. (Si preguntan: en la ficha H16, la plataforma se financia recién con una segunda institución comprometida por escrito.)',
     ],
     html: `
       <div class="narrow wide">
@@ -551,7 +710,7 @@ export const pitch: Slide[] = [
           <li data-s="1"><i>1</i><span>Esencial en todos los laboratorios</span><b>Indicadores cada mes</b></li>
           <li data-s="2"><i>2</i><span>Plataforma completa · hasta 360 simultáneos</span><b>Si el volumen lo justifica</b></li>
           <li data-s="3"><i>3</i><span>Lectura de correos con IA</span><b>Si le gana a la plantilla</b></li>
-          <li data-s="4"><i>4</i><span>Cortes registrados por el equipamiento</span><b>Si es viable en sus equipos</b></li>
+          <li data-s="4"><i>4</i><span>Guía de tres pasos para el estudiante</span><b>Si sube la práctica al primer intento</b></li>
         </ol>
         <p class="note slim" data-s="4"><b>La decisión de avanzar es siempre de ustedes,</b> con los indicadores en la mano.</p>
       </div>`,
@@ -568,16 +727,16 @@ export const pitch: Slide[] = [
     steps: ['Dos laboratorios, dos cortes, sus números', 'Si no supera a la planilla, no se cobra', '¿Aprobamos el piloto?'],
     notes: [
       'Vuelvo a la estudiante del principio, la que no sabía si su práctica existió.',
-      'No les pedimos que compren un sistema. Es una decisión chica, reversible y medible: dos laboratorios y dos cortes para averiguar, con sus propios números, si TurnoLab recupera más prácticas que una planilla bien hecha. Doscientos veinticinco dólares por mes en el escenario base, sin servidores nuevos y con la salida asegurada.',
+      'No les pedimos que compren un sistema. Es una decisión chica, reversible y medible: dos laboratorios y dos cortes para averiguar, con sus propios números, si TurnoLab recupera más prácticas que una planilla bien hecha. Noventa días, como mucho seiscientos setenta y cinco dólares más la puesta en marcha, sin servidores nuevos y con la salida asegurada.',
       'Y si no supera a la planilla, se lo vamos a decir nosotros, y no cobramos el producto. Secretaría Académica, jefatura de laboratorios, área de TI: necesitamos hoy su aprobación para pedir la exportación de prueba y empezar.',
       'Somos Hilván. Cada turno, un solo hilo. (Pausa de tres segundos.) ¿Aprobamos el piloto?',
     ],
     html: `
-      <div class="kicker" data-s="0" data-at="3:gone"><b>18</b><span>Lo que les pedimos hoy</span></div>
+      <div class="kicker" data-s="0" data-at="3:gone"><b>{{N}}</b><span>Lo que les pedimos hoy</span></div>
       <h1 class="title" data-s="0" data-a="words" data-at="3:gone">Una decisión hoy:<br>aprobar el piloto.</h1>
       <ul class="asks" data-s="1" data-a="list" data-at="3:gone">
+        <li>90 días.</li>
         <li>Dos laboratorios.</li>
-        <li>Dos cortes.</li>
         <li>Sus números.</li>
       </ul>
       <p class="promise" data-s="2" data-at="3:gone">Si no supera a la planilla, <em>no se cobra.</em></p>
@@ -591,3 +750,6 @@ export const pitch: Slide[] = [
         : { f: 'haze', cam: [1.5, 0.3, 15.2], look: [2.5, 0, 0], cr: { p: [7.4, 0.2, 0], s: 1.3, c: 'green' } },
   },
 ];
+
+/* El número de hoja sale del orden: se pueden sumar o mover slides sin renumerar a mano. */
+export const pitch: Slide[] = slides.map((x, i) => ({ ...x, html: x.html.replace('{{N}}', String(i + 1).padStart(2, '0')) }));
