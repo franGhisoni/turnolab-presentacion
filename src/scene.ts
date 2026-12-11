@@ -50,7 +50,11 @@ attribute float aSeed;
 uniform float uMix;
 uniform float uTime;
 uniform float uPx;
+uniform vec3 uOrbC;
+uniform float uOrbR;
+uniform float uPass;
 varying vec3 vCol;
+varying float vKeep;
 void main() {
   float m = clamp((uMix - aSeed * 0.4) / 0.6, 0.0, 1.0);
   m = m * m * (3.0 - 2.0 * m);
@@ -63,12 +67,25 @@ void main() {
   gl_Position = projectionMatrix * mv;
   gl_PointSize = max(3.0, c.a * uPx / -mv.z);
   vCol = c.rgb * (1.0 + arc * 0.5);
+  /* Con la esfera de vidrio: lo que queda detrás de su centro y dentro de su silueta no se dibuja directo,
+     se ve refractado a través del vidrio (pasada uPass = 1, que solo dibuja lo de atrás). */
+  vKeep = 1.0;
+  if (uOrbR > 0.0) {
+    vec3 wp = (modelMatrix * vec4(p, 1.0)).xyz;
+    vec3 toC = uOrbC - cameraPosition;
+    vec3 dir = normalize(wp - cameraPosition);
+    bool behind = dot(wp - uOrbC, normalize(toC)) > 0.0;
+    bool inside = length(cross(toC, dir)) < uOrbR;
+    vKeep = uPass > 0.5 ? (behind ? 1.0 : 0.0) : (behind && inside ? 0.0 : 1.0);
+  } else if (uPass > 0.5) vKeep = 0.0;
 }`;
 
 const POINTS_FRAG = /* glsl */ `
 uniform float uProjector;
 varying vec3 vCol;
+varying float vKeep;
 void main() {
+  if (vKeep < 0.5) discard;
   /* Tinta sobre papel: lo que en la paleta es brillante acá es oscuro y presente; lo tenue, gris claro. */
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.36, d);
@@ -135,8 +152,16 @@ uniform float uRadius;
 uniform float uSphere;
 uniform float uOpacity;
 uniform float uBend;
+uniform sampler2D tPts;
+uniform float uPtsOn;
+uniform mat4 uVP;
+uniform vec2 uRes;
 varying vec3 vWorld;
 varying vec3 vN;
+vec2 toScreen(vec3 q) {
+  vec4 c = uVP * vec4(q, 1.0);
+  return c.xy / c.w * 0.5 + 0.5;
+}
 vec3 through(vec3 v, vec3 n, float ior) {
   vec3 r1 = refract(v, n, 1.0 / ior);
   if (uSphere < 0.5) return r1;
@@ -169,7 +194,24 @@ void main() {
   /* Sobre papel el vidrio se lee por el borde oscuro y el brillo. */
   col *= 1.0 - 0.42 * pow(rim, 3.0);
   col += pow(max(dot(r, normalize(vec3(-0.45, 0.6, 0.65))), 0.0), 70.0) * 0.9;
-  gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(2.2)), uOpacity);
+  vec3 lin = pow(clamp(col, 0.0, 1.0), vec3(2.2));
+  if (uPtsOn > 0.5) {
+    /* Las partículas de atrás, vistas a través del vidrio como por una lente: el centro casi igual,
+       el borde comprime lo que hay alrededor; cada canal con su factor, como los haces. */
+    vec2 c = toScreen(uCenter) * uRes;
+    vec3 side = normalize(cross(uCenter - cameraPosition, vec3(0.0, 1.0, 0.0)));
+    float rs = length(toScreen(uCenter + side * uRadius) * uRes - c);
+    vec2 d = gl_FragCoord.xy - c;
+    float q = clamp(length(d) / rs, 0.0, 1.0);
+    float f = 0.82 + 0.75 * q * q;
+    float df = 0.05 * q * q;
+    vec4 sR = texture2D(tPts, (c + d * (f - df)) / uRes);
+    vec4 sG = texture2D(tPts, (c + d * f) / uRes);
+    vec4 sB = texture2D(tPts, (c + d * (f + df)) / uRes);
+    float k = 1.0 - fres * 0.6;
+    lin = lin * (1.0 - vec3(sR.a, sG.a, sB.a) * k) + vec3(sR.r, sG.g, sB.b) * k;
+  }
+  gl_FragColor = vec4(lin, uOpacity);
 }`;
 
 /**
@@ -387,7 +429,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   geo.setAttribute('aColTo', aColTo);
   geo.setAttribute('aColFrom', aColFrom);
   geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
-  const pU = { uMix: { value: 1 }, uTime: { value: 0 }, uPx: { value: 60 }, uProjector };
+  const pU = { uMix: { value: 1 }, uTime: { value: 0 }, uPx: { value: 60 }, uProjector, uOrbC: { value: new THREE.Vector3() }, uOrbR: { value: 0 }, uPass: { value: 0 } };
   const points = new THREE.Points(
     geo,
     new THREE.ShaderMaterial({
@@ -397,6 +439,19 @@ export function createScene(canvas: HTMLCanvasElement) {
   );
   points.frustumCulled = false;
   scene.add(points);
+  /* Copia de las partículas que solo dibuja las que quedan detrás de la esfera, en una textura aparte que el vidrio refracta. */
+  const ptsBehind = new THREE.Points(
+    geo,
+    new THREE.ShaderMaterial({
+      vertexShader: POINTS_VERT, fragmentShader: POINTS_FRAG, uniforms: { ...pU, uPass: { value: 1 } },
+      blending: THREE.NormalBlending, depthWrite: false, depthTest: false, transparent: true,
+    }),
+  );
+  ptsBehind.frustumCulled = false;
+  const ptsScene = new THREE.Scene();
+  ptsScene.add(ptsBehind);
+  const ptsRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+  const clearTmp = new THREE.Color();
 
   let formKey = '';
   function setFormation(name: string, k: number, instant: boolean) {
@@ -534,7 +589,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   const prismGeo = new THREE.ExtrudeGeometry(prismShape, { depth: 0.9, bevelEnabled: false });
   prismGeo.translate(0, 0, -0.45);
   /* El prisma usa el mismo vidrio que la burbuja, sin la salida esférica: abre los rayos en colores. */
-  const prismU = { uBeams: skyU.uBeams, uTime: skyU.uTime, uBeamCol: skyU.uBeamCol, uCenter: { value: new THREE.Vector3() }, uRadius: { value: 1 }, uSphere: { value: 0 }, uOpacity: { value: 1 }, uBend: { value: 1 } };
+  const prismU = { uBeams: skyU.uBeams, uTime: skyU.uTime, uBeamCol: skyU.uBeamCol, uCenter: { value: new THREE.Vector3() }, uRadius: { value: 1 }, uSphere: { value: 0 }, uOpacity: { value: 1 }, uBend: { value: 1 }, tPts: { value: null }, uPtsOn: { value: 0 }, uVP: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2(1, 1) } };
   const prism = new THREE.Mesh(prismGeo.toNonIndexed(), new THREE.ShaderMaterial({ vertexShader: GLASS_VERT, fragmentShader: GLASS_FRAG, uniforms: prismU }));
   prism.geometry.computeVertexNormals();
   prism.add(new THREE.LineSegments(new THREE.EdgesGeometry(prismGeo, 30), edgeGlow));
@@ -546,6 +601,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   const orbU = {
     uBeams: skyU.uBeams, uTime: skyU.uTime, uBeamCol: skyU.uBeamCol,
     uCenter: { value: new THREE.Vector3() }, uRadius: { value: 1 }, uSphere: { value: 1 }, uOpacity: { value: 1 }, uBend: { value: 0.75 },
+    tPts: { value: ptsRT.texture }, uPtsOn: { value: 1 }, uVP: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2(1, 1) },
   };
   const orbGlassMat = new THREE.ShaderMaterial({ vertexShader: GLASS_VERT, fragmentShader: GLASS_FRAG, uniforms: orbU });
   const glassOrb = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), orbGlassMat);
@@ -712,6 +768,9 @@ export function createScene(canvas: HTMLCanvasElement) {
     vh = h;
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
+    const pr = renderer.getPixelRatio();
+    ptsRT.setSize(Math.round(w * pr), Math.round(h * pr));
+    orbU.uRes.value.set(Math.round(w * pr), Math.round(h * pr));
     const aspect = w / h;
     camera.aspect = aspect;
     /* El encuadre 16:9 del escenario siempre entra completo. */
@@ -857,6 +916,21 @@ export function createScene(canvas: HTMLCanvasElement) {
     glass.attenuationColor.setRGB(0.55 + tint.r * 0.45, 0.55 + tint.g * 0.45, 0.55 + tint.b * 0.45);
     skyU.uAccent.value.lerp(tint, 0.03);
 
+    /* Las partículas de atrás de la esfera, a su textura; el vidrio las muestra deformadas. */
+    pU.uOrbR.value = glassOrb.visible ? glassOrb.scale.x : 0;
+    pU.uOrbC.value.copy(glassOrb.position);
+    if (glassOrb.visible) {
+      camera.updateMatrixWorld();
+      orbU.uVP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      const cc = renderer.getClearColor(clearTmp);
+      const ca = renderer.getClearAlpha();
+      renderer.setRenderTarget(ptsRT);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(ptsScene, camera);
+      renderer.setRenderTarget(null);
+      renderer.setClearColor(cc, ca);
+    }
     composer.render();
     for (const fn of frameListeners) fn();
     requestAnimationFrame(frame);
