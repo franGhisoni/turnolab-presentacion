@@ -123,7 +123,7 @@ export const FORMATIONS: Record<string, (k: number, put: Put) => void> = {
     for (let i = 0; i < N; i++) {
       const a = (i / N) * TAU * 5 + h(i, 1);
       const r = 2.5 + h(i, 2) * 2.9;
-      put(i, 5.7 + Math.cos(a) * r, (h(i, 3) - 0.5) * 0.5 + Math.sin(a) * r * 0.36, Math.sin(a) * r * 0.9 - 1,
+      put(i, 4.6 + Math.cos(a) * r, (h(i, 3) - 0.5) * 0.5 + Math.sin(a) * r * 0.36, Math.sin(a) * r * 0.9,
         h(i, 4) < 0.16 ? C.cyan : C.bone, 0.6 + h(i, 5) * 0.9);
     }
   },
