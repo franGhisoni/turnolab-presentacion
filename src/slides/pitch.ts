@@ -32,13 +32,13 @@ const slides: Slide[] = [
     act: 'El problema',
     speaker: 'Ghisoni',
     label: 'La práctica se cortó. ¿Existió?',
-    dur: 53,
+    dur: 55,
     steps: ['Se corta', '¿Existió?', 'Hilván'],
     notes: [
-      '(Dos segundos de silencio, mirando a la sala.) Un martes a media mañana, una estudiante está a mitad de una práctica en un laboratorio remoto de la Universidad de la Costa.',
-      'La conexión se cae. Escribe al técnico. El técnico le contesta en otro hilo. Alguien reenvía el correo. La planilla dice una cosa; el correo, otra.',
-      'Pasa una semana, y les pregunto a ustedes: ¿esa práctica se hizo, se perdió o se reservó dos veces? (Pausa.) Con correo y planilla, la respuesta depende de quién busque y en qué hilo. Y mientras tanto, la estudiante no sabe si tiene que volver a pedir el turno.',
-      'Somos Hilván. Unimos lo que ya tienen en un solo hilo, y hoy les venimos a mostrar cómo.',
+      '(Sin apuro, mirando a la sala.) Cuando vinimos a la universidad, nos contaron una historia que se repite. Es un martes a media mañana. Sofía, estudiante de segundo año, está a mitad de una práctica en un laboratorio remoto.',
+      'Y se corta. Le escribe al técnico. El técnico le contesta en otro hilo. Alguien reenvía el correo. La planilla dice una cosa; el correo, otra.',
+      'Una semana después, les hago la pregunta a ustedes: ¿esa práctica existió? ¿Se hizo, se perdió o se reservó dos veces? (Pausa.) La verdad es que depende de quién busque y en qué hilo. Y Sofía sigue sin saber si tiene que volver a pedir el turno.',
+      'Somos Hilván. Lo que hacemos es simple: juntar todo eso en un solo hilo. Y hoy les venimos a mostrar cómo.',
     ],
     html: `
       <div class="kicker" data-s="0" data-at="3:gone"><b>Martes</b><span>Media mañana · Laboratorio remoto · Universidad de la Costa</span></div>
@@ -67,14 +67,14 @@ const slides: Slide[] = [
     act: 'El problema',
     speaker: 'Ghisoni',
     label: 'Su punto de partida: cuatro condiciones',
-    dur: 71,
+    dur: 70,
     steps: ['Correo y planilla', 'Conectividad variable', 'Presupuesto ajustado', 'Servicio crítico, madurez baja'],
     notes: [
-      'Antes de hablar de tecnología, hablemos de ustedes.',
-      'Hoy los turnos de laboratorio se gestionan con correo y planilla.',
-      'La conectividad es variable: hay días en que la sesión remota no aguanta.',
-      'El presupuesto está ajustado, y cada peso se tiene que justificar.',
-      'Y el servicio es crítico: una práctica perdida es una oportunidad que el estudiante no recupera solo. A eso se suma una madurez digital baja. Esas condiciones, juntas, definen todo lo que van a ver. Por eso no les vamos a vender una plataforma grande: les proponemos lo mínimo que resuelva el problema, armado a la medida de cómo trabajan, y cómo comprobar que lo resuelve. Compra y paga la Secretaría Académica; lo impulsa la jefatura de laboratorios. Y su área de TI no suma otro sistema para operar.',
+      'Antes de mostrarles nada, les cuento qué vimos cuando estuvimos acá. Porque esto no lo diseñamos en abstracto: lo diseñamos para ustedes.',
+      'Uno: los turnos viven en correo y planilla.',
+      'Dos: la conexión es variable. Hay días en que la sesión remota no aguanta, que es justo lo que le pasó a Sofía.',
+      'Tres: el presupuesto es ajustado. Cada peso que les pidamos lo vamos a tener que justificar.',
+      'Y cuatro: el servicio es crítico, pero la madurez digital es baja. Una práctica perdida es algo que el estudiante no recupera solo. Así que no les traemos una plataforma enorme: les traemos lo mínimo que resuelve el problema, a su medida, y la forma de comprobar que lo resuelve. Lo compra la Secretaría Académica, lo impulsa la jefatura de laboratorios, y TI no suma nada que operar.',
     ],
     html: `
       ${head(2, 'Su punto de partida')}
@@ -97,14 +97,14 @@ const slides: Slide[] = [
     act: 'El problema',
     speaker: 'Ghisoni',
     label: 'El turno existe, su estado no',
-    dur: 69,
+    dur: 75,
     steps: ['Otro hilo de correo', 'Conciliación a mano', 'Un corte no deja registro', 'Sin estado único'],
     notes: [
-      'El problema no es que falte información. Es que está repartida.',
-      'Cada cambio de un turno abre otro hilo de correo: la solicitud, la reprogramación, la cancelación, la reposición.',
-      'La planilla existe, pero alguien la concilia a mano, leyendo esos hilos.',
-      'Y cuando una sesión se corta, no queda un registro único que diga si la práctica se hizo ni cuándo se repone.',
-      'El resultado esperable: turnos que se pierden, turnos que se duplican y estudiantes que vuelven a escribir para preguntar. Y un técnico que reconstruye la historia de cada turno en lugar de atender el laboratorio. El turno sí existe, está en la planilla. Lo que no existe es su estado vigente, compartido y confiable. Esa es la brecha que vamos a cerrar, y lo vamos a demostrar contra la alternativa más barata que tienen, no contra el desorden de hoy.',
+      'Volvamos al martes de Sofía. ¿Qué falló? No falta información. Al contrario: hay de sobra. El problema es que está desparramada.',
+      'Cada cambio de turno abre un hilo nuevo: la solicitud, la reprogramación, la cancelación, la reposición.',
+      'La planilla existe, sí. Pero alguien la actualiza a mano, leyendo esos hilos, cuando puede.',
+      'Y cuando la sesión se corta, como la de Sofía, no queda ningún registro que diga si la práctica se hizo ni cuándo se repone.',
+      'Resultado: turnos que se pierden, turnos duplicados, estudiantes que vuelven a escribir para preguntar, y un técnico que hace de detective en vez de atender el laboratorio. Fíjense en el título: el turno existe, está en la planilla. Lo que no existe es su estado, uno solo, compartido y confiable. Esa es la brecha que venimos a cerrar. Y se lo vamos a demostrar contra la alternativa más barata que tienen, no contra el desorden de hoy.',
     ],
     html: `
       <div class="narrow">
@@ -127,13 +127,13 @@ const slides: Slide[] = [
     act: 'El problema',
     speaker: 'Ghisoni',
     label: 'Lo que cuesta no hacer nada',
-    dur: 68,
+    dur: 70,
     steps: ['Hasta 500 min por mes', 'Equipo reservado dos veces', 'Cortes invisibles'],
     notes: [
-      '¿Cuánto cuesta seguir igual? Les doy el número que podemos respaldar, y cómo lo estimamos.',
-      'Hasta quinientos minutos por mes: es lo que puede llevarle al técnico cargar a mano los pedidos que llegan por correo, a cinco minutos cada uno. Es un estimado, una cota superior, y el piloto lo va a medir.',
-      'Segundo costo: un turno reservado dos veces ocupa un equipo escaso que otro estudiante necesitaba.',
-      'Tercero, el más caro y el menos visible: el estudiante que tuvo un corte y no reclamó. Hoy no aparece en ninguna cifra. Si nadie lo cuenta, nadie lo repone. (Pausa.) No hacer nada también es una opción, y puede ser válida. Lo que no es válido es decidirlo sin medir. Si una planilla bien hecha resuelve el problema, se lo vamos a recomendar nosotros.',
+      'Ahora, la pregunta que seguro se están haciendo: ¿cuánto nos cuesta seguir así? Les doy el número que podemos respaldar, y de dónde sale.',
+      'Hasta quinientos minutos por mes. Es lo que le puede llevar al técnico cargar a mano los pedidos que llegan por correo: cien correos, a cinco minutos cada uno. Es un techo, no una promesa: el piloto lo va a medir.',
+      'Segundo costo: un turno reservado dos veces. Un equipo escaso que otro estudiante necesitaba.',
+      'Y el tercero, el más caro y el que nadie ve: el estudiante que tuvo un corte y no reclamó. Una Sofía que no escribió. No aparece en ninguna cifra, y si nadie lo cuenta, nadie lo repone. (Pausa.) Ojo: no hacer nada también es una opción válida. Lo que no vale es decidirlo sin medir. Y si una planilla bien hecha lo resuelve, se lo vamos a recomendar nosotros.',
     ],
     html: `
       <div class="narrow">
@@ -157,13 +157,13 @@ const slides: Slide[] = [
     act: 'La solución',
     speaker: 'Ghisoni',
     label: 'TurnoLab: un turno, un estado, una fuente',
-    dur: 66,
+    dur: 70,
     steps: ['Un estado vigente', 'La regla del repuesto', 'Lo que no hace, y a su medida'],
     notes: [
-      'Les presentamos TurnoLab. La idea entra en una frase: un turno, un estado, una fuente.',
-      'Cada turno de laboratorio remoto tiene un único estado vigente, el mismo para el estudiante, el técnico y la jefatura: solicitado, asignado, realizado, interrumpido o repuesto.',
-      'Y hay una regla que define el producto: un turno interrumpido pasa a repuesto solo cuando la nueva práctica figura realizada. Una reserva no es un éxito. Una práctica hecha, sí. Por eso medimos prácticas recuperadas, no reservas gestionadas ni correos respondidos.',
-      'Tres cosas que TurnoLab no hace, a propósito: no reemplaza su planilla, no reemplaza su correo y no toca los equipos ni la sesión remota. Se monta sobre lo que ya tienen, y se configura a su medida: sus estados, sus plazos, sus laboratorios. Eso baja el riesgo, reduce la capacitación y les permite volver atrás en cualquier momento sin perder un solo turno.',
+      'Entonces, ¿qué les proponemos? TurnoLab. Y entra en la frase que tienen en pantalla: un turno, un estado, una fuente.',
+      'Cada turno tiene un único estado, el mismo para Sofía, para el técnico y para la jefatura. Son cinco: solicitado, asignado, realizado, interrumpido y repuesto.',
+      'Y hay una regla que es el corazón del producto. Un turno interrumpido pasa a repuesto solo cuando la práctica nueva figura realizada. Una reserva no es un éxito; una práctica hecha, sí. Por eso no medimos correos respondidos ni reservas: medimos prácticas recuperadas.',
+      'Y tres cosas que TurnoLab no hace, a propósito. No reemplaza su planilla. No reemplaza su correo. No toca los equipos ni la sesión remota. Se monta encima de lo que ya tienen, con sus estados, sus plazos y sus laboratorios. Menos riesgo, menos capacitación, y si mañana quieren volver atrás, vuelven sin perder un turno.',
     ],
     html: `
       ${head(5, 'La solución')}
@@ -190,13 +190,13 @@ const slides: Slide[] = [
     act: 'La solución',
     speaker: 'Ghisoni',
     label: 'Recibida no es confirmada',
-    dur: 74,
+    dur: 70,
     steps: ['El estudiante', 'El técnico', 'Código + legajo + turno libre'],
     notes: [
-      '¿Cómo se vive del lado de las personas?',
-      'El estudiante pide la reposición desde una página liviana, pensada para conexiones que fallan. Si la red se corta mientras envía, puede reintentar sin duplicar el pedido. Y recibe un mensaje claro: su pedido está recibido. Recibido, no confirmado. Esa diferencia es la que hoy genera falsas certezas. Y para saber en qué está, ya no necesita escribir: el estado está a la vista.',
-      'El técnico no aprende un sistema nuevo. Sigue asignando turnos en su planilla, como hoy, y copia un código por pedido: un gesto de medio minuto, estimado.',
-      'La confirmación la hace TurnoLab, pero solo cuando coinciden tres cosas: el código, el legajo y que el turno esté libre. Si algo no coincide, no adivina: espera o deriva a una persona.',
+      '¿Cómo se vive esto del lado de las personas? Vamos con los dos protagonistas: Sofía y el técnico.',
+      'Sofía pide la reposición desde una página liviana, pensada para conexiones que fallan. Si la red se le corta justo al enviar, reintenta y el pedido no se duplica. Y lo que ve es «recibida». Recibida, no confirmada. Parece un detalle, pero esa diferencia es la que hoy genera falsas certezas. Y para saber en qué está, ya no le tiene que escribir a nadie.',
+      'El técnico no aprende nada nuevo. Sigue asignando en su planilla, como hoy, y copia un código por pedido: medio minuto, estimado.',
+      '¿Y quién confirma? TurnoLab, pero solo si coinciden tres cosas: el código, el legajo y que el turno esté libre. Si algo no cierra, no adivina: espera o se lo pasa a una persona.',
     ],
     html: `
       ${head(6, 'La experiencia')}
@@ -223,13 +223,13 @@ const slides: Slide[] = [
     act: 'La solución',
     speaker: 'Ghisoni',
     label: 'Una guía de tres pasos, no un visor',
-    dur: 52,
+    dur: 55,
     steps: ['Cuatro formas de acompañar', 'Lo que exige cada una', 'La guía, en tres pasos'],
     notes: [
-      '¿Y si le damos al estudiante algo inmersivo, realidad aumentada o virtual?',
-      'Comparamos cuatro formas de acompañarlo, de menor a mayor costo: un video corto, una guía en la página, realidad aumentada y realidad virtual.',
-      'La virtual exige visores que no tienen, y simular el laboratorio no reemplaza la práctica. La aumentada necesita al estudiante delante del equipo, y está lejos.',
-      'Alcanza con una guía 2D de tres pasos: probar la conexión antes del turno, avisar con su código si se corta y contestar si terminó. Entra después del piloto, y se queda solo si sube la práctica lograda al primer intento. (Pausa. Entrega el clicker.) Mateo les va a mostrar cómo viaja un pedido por dentro.',
+      '¿Y por qué no algo más inmersivo? ¿Realidad aumentada, realidad virtual? Lo miramos en serio.',
+      'Comparamos cuatro formas de acompañar a Sofía, de la más barata a la más cara: un video corto, una guía en la página, realidad aumentada y realidad virtual.',
+      'La virtual pide visores que hoy no tienen, y simular el laboratorio no reemplaza la práctica. La aumentada necesita a Sofía frente al equipo, y la práctica es remota.',
+      'Lo que sí le sirve es una guía de tres pasos: antes, probar la conexión; si se corta, avisar con su código; después, contestar si terminó. Entra después del piloto, y se queda solo si sube la práctica lograda al primer intento. (Pausa. Entrega el clicker.) Y para ver cómo viaja el pedido de Sofía por dentro, los dejo con Mateo.',
     ],
     html: `
       <div class="narrow wide">
